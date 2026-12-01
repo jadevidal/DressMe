@@ -237,42 +237,56 @@
                 </div>
 
 
-                <!-- Clothing Grid -->
-                <div class="wardrobe-grid">
+                <
+<!-- Clothing Grid -->
+<div class="wardrobe-grid">
 
-                    {% for item in clothing_items %}
+    {% for item in clothing_items %}
 
-                        <div class="wardrobe-item"
-                             data-item-id="{{ item.item_id }}"
-                             data-type="{{ item.item_name }}"
-                             data-category="{{ item.category_id }}"
-                             data-season="{{ item.season or '' }}"
-                             data-image="{{ url_for('static', filename=item.image_path) }}"
-                             onclick="selectClothing(this)">
+        <div class="wardrobe-item"
+             data-item-id="{{ item.item_id }}"
+             data-type="{{ item.item_name }}"
+             data-category="{{ item.category_id }}"
+             data-category-name="{{ item.category_name }}"
+             data-season="{{ item.season or '' }}"
+             data-color="{{ item.color or '' }}"
+             data-description="{{ item.item_description or '' }}"
+             data-image="{{ url_for('static', filename=item.image_path) }}"
+             onclick="openItemDetails(this)">
 
-                            <img src="{{ url_for('static', filename=item.image_path) }}"
-                                 alt="{{ item.item_name }}">
+            <!-- Add to Outfit Button -->
+            <button type="button"
+                    class="add-to-outfit-btn"
+                    title="Add to outfit"
+                    aria-label="Add to outfit"
+                    onclick="event.stopPropagation(); selectClothing(this.closest('.wardrobe-item'))">
+                +
+            </button>
 
-                            <h3>Clothing Item {{ loop.index }}</h3>
+            <img src="{{ url_for('static', filename=item.image_path) }}"
+                 alt="{{ item.item_name }}">
 
-                            <p>{{ item.item_name }}</p>
+            <h3>Clothing Item {{ loop.index }}</h3>
 
-                            <p>{{ item.category_name }}</p>
+            <p>{{ item.item_name }}</p>
 
-                            <p>{{ item.season or '' }}</p>
+            <p>{{ item.category_name }}</p>
 
-                        </div>
+            <p>{{ item.season or '' }}</p>
 
-                    {% else %}
+        </div>
 
-                        <p class="empty-wardrobe">
-                            Your wardrobe is empty.
-                            Add your first clothing item!
-                        </p>
+    {% else %}
 
-                    {% endfor %}
+        <p class="empty-wardrobe">
+            Your wardrobe is empty.
+            Add your first clothing item!
+        </p>
 
-                </div>
+    {% endfor %}
+
+</div>
+
 
                 <p id="noSearchResults"
                    class="empty-wardrobe"
@@ -368,6 +382,63 @@
 
     </main>
 
+
+<!-- Clothing Item Details Popup -->
+<div id="itemDetailsModal" class="item-details-modal">
+
+    <div class="item-details-content">
+
+        <button type="button"
+                class="close-item-details"
+                aria-label="Close item details"
+                onclick="closeItemDetails()">
+            &times;
+        </button>
+
+        <h2 id="detailsTitle">Clothing Item</h2>
+
+        <img id="detailsImage"
+             
+
+        <div class="item-details-info">
+
+            <p>
+                <strong>Type:</strong>
+                <span id="detailsType"></span>
+            </p>
+
+            <p>
+                <strong>Category:</strong>
+                <span id="detailsCategory"></span>
+            </p>
+
+            <p>
+                <strong>Season:</strong>
+                <span id="detailsSeason"></span>
+            </p>
+
+            <p class="details-color-row">
+                <strong>Color:</strong>
+                <span id="detailsColorSwatch"></span>
+                <span id="detailsColor"></span>
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                <span id="detailsDescription"></span>
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="pink-button"
+                onclick="addFromDetails()">
+            + Add to Outfit
+        </button>
+
+    </div>
+
+</div>
 
     <script>
 
@@ -690,6 +761,114 @@
             selectedOutfit = {};
 
         }
+
+// CLOTHING ITEM DETAILS
+
+let activeClothingItem = null;
+
+function openItemDetails(item) {
+
+    activeClothingItem = item;
+
+    document.getElementById("detailsTitle")
+        .textContent = item.querySelector("h3").textContent;
+
+    document.getElementById("detailsImage")
+        .src = item.dataset.image;
+
+    document.getElementById("detailsImage")
+        .alt = item.dataset.type;
+
+    document.getElementById("detailsType")
+        .textContent = item.dataset.type;
+
+    document.getElementById("detailsCategory")
+        .textContent = item.dataset.categoryName;
+
+    document.getElementById("detailsSeason")
+        .textContent = item.dataset.season || "Not specified";
+
+    document.getElementById("detailsColor")
+        .textContent = item.dataset.color || "Not specified";
+
+    document.getElementById("detailsColorSwatch")
+        .style.backgroundColor = item.dataset.color || "transparent";
+
+    document.getElementById("detailsDescription")
+        .textContent = item.dataset.description || "No description added.";
+
+    const popup = document.getElementById("itemDetailsModal");
+
+    popup.style.display = "block";
+
+    const card = item.getBoundingClientRect();
+
+    let left = card.right + 12;
+
+    if (left + popup.offsetWidth > window.innerWidth - 10) {
+        left = card.left - popup.offsetWidth - 12;
+    }
+
+    left = Math.max(10, left);
+
+    let top = Math.min(
+        card.top,
+        window.innerHeight - popup.offsetHeight - 10
+    );
+
+    popup.style.left = left + "px";
+    popup.style.top = Math.max(10, top) + "px";
+}
+
+
+function closeItemDetails() {
+
+    document.getElementById("itemDetailsModal")
+        .style.display = "none";
+
+    activeClothingItem = null;
+}
+
+
+function addFromDetails() {
+
+    if (activeClothingItem) {
+
+        selectClothing(activeClothingItem);
+
+        closeItemDetails();
+
+    }
+
+}
+
+
+// Close popup when clicking outside
+document.addEventListener("click", function(event) {
+
+    const popup = document.getElementById("itemDetailsModal");
+
+    if (!popup.contains(event.target) &&
+        !event.target.closest(".wardrobe-item")) {
+
+        closeItemDetails();
+
+    }
+
+});
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeItemDetails();
+
+    }
+
+});
+
+window.addEventListener("resize", closeItemDetails);
+window.addEventListener("scroll", closeItemDetails);
 
     </script>
 
