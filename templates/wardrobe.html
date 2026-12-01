@@ -11,20 +11,17 @@
     <!-- Navigation -->
     <nav class="wardrobe-nav">
 
-        <a href="index.html" class="nav-logo">
-            <img src="static/images/Dressme.png" alt="DressMe Logo">
-        </a>
+    <a href="/wardrobe" class="nav-logo">
+        <img src="{{ url_for('static', filename='images/Dressme.png') }}"
+             alt="DressMe Logo">
+    </a>
 
-        <div class="nav-links">
-            <li><a href="/favorites">♡ Favorites</a></li>
-            <li><a href="/">Logout</a></li>
-        </div>
+    <div class="nav-links">
+        <a href="/favorites">♡ Favorites</a>
+        <a href="/logout">Logout</a>
+    </div>
 
-        <div class="nav-links">
-            <li><a href="/">Logout</a></li>
-        </div>
-
-    </nav>
+</nav>
 
     <main class="wardrobe-page">
 
@@ -49,13 +46,17 @@
 
                     <h2>Add Item</h2>
 
-                    <form class="add-item-form">
+                    <form class="add-item-form"
+                            action="/add_item"
+                            method="POST"
+                            enctype="multipart/form-data">
 
                         <label for="itemName">Item Name</label>
                         <input type="text"
-                               id="itemName"
-                               placeholder="Enter item name"
-                               required>
+                                id="itemName"
+                                name="item_name"
+                                placeholder="Enter item name"
+                                required>
 
                         <label for="categorySelect">Category</label>
 
