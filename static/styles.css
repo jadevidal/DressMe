@@ -89,7 +89,6 @@ input {
 
 
 /* Login Page */
-
 .login-container {
     width: 400px;
     margin: 100px auto;
@@ -169,7 +168,6 @@ input {
 
 
 /* Register Page */
-
 .register-container {
     width: 400px;
     margin: 100px auto;
@@ -238,8 +236,7 @@ input {
 }
 
 
-/* Animations */
-
+/* Animation */
 @keyframes softFadeIn {
     from {
         opacity: 0;
@@ -264,9 +261,6 @@ input {
     }
 }
 
-
-/* Landing Page Text Bubble */
-
 .text-container {
     width: 600px;
     margin: 30px auto;
@@ -288,7 +282,6 @@ input {
 
 
 /* Wardrobe Page */
-
 .wardrobe-wrapper {
     display: flex;
     gap: 40px;
@@ -318,7 +311,6 @@ input {
 
 
 /* Add Item Section */
-
 .input-container h2 {
     font-family: "Pacifico";
     color: #e770a3;
@@ -383,8 +375,7 @@ input {
 }
 
 
-/* Outfit Preview Section */
-
+/* Outfit Section */
 .outfit-container {
     display: flex;
     flex-direction: column;
@@ -400,7 +391,6 @@ input {
 
 
 /* Wardrobe Section */
-
 .wardrobe-container h2 {
     font-family: "Pacifico";
     color: #e770a3;
@@ -432,9 +422,7 @@ input {
 }
 
 
-/* 
-   WARDROBE PAGE*/
-
+/* WARDROBE PAGE */
 .wardrobe-page {
     width: 90%;
     max-width: 1400px;
@@ -446,8 +434,7 @@ input {
 }
 
 
-/* Navigation Bar */
-
+/* NavBar */
 .wardrobe-nav {
     display: flex;
     justify-content: space-between;
@@ -458,7 +445,6 @@ input {
 
 
 /* Logo */
-
 .nav-logo {
     display: flex;
     align-items: center;
@@ -475,8 +461,7 @@ input {
 }
 
 
-/* Navigation Links */
-
+/* Nav links */
 .nav-links {
     display: flex;
     align-items: center;
@@ -492,10 +477,7 @@ input {
 .nav-links a:hover {
     color: white;
 }
-
-
 /* Header */
-
 .wardrobe-header {
     display: flex;
     align-items: center;
@@ -521,7 +503,7 @@ input {
 }
 
 
-/* Dashboard Layout */
+/* Dashboard  */
 
 .wardrobe-dashboard {
     display: grid;
@@ -535,9 +517,6 @@ input {
     flex-direction: column;
     gap: 20px;
 }
-
-
-/* Dashboard Cards */
 
 .dashboard-card {
     background-color: #f8c5db;
@@ -553,8 +532,7 @@ input {
 }
 
 
-/* Add Item Form */
-
+/* Add Item */
 .add-item-form {
     display: flex;
     flex-direction: column;
@@ -595,7 +573,6 @@ input {
 
 
 /* Category Section */
-
 .category-section {
     display: flex;
     gap: 8px;
@@ -617,9 +594,6 @@ input {
     cursor: pointer;
 }
 
-
-/* Category List */
-
 .category-list {
     padding: 10px;
     background-color: #fde2f5;
@@ -630,7 +604,6 @@ input {
 
 
 /* Buttons */
-
 .pink-button {
     background-color: #fb85ac;
     color: white;
@@ -661,7 +634,6 @@ input {
 
 
 /* Clothing Section */
-
 .clothing-section {
     min-height: 500px;
 }
@@ -677,10 +649,6 @@ input {
     font-size: 14px;
     margin-top: -10px;
 }
-
-
-/* Search and Filters */
-
 .wardrobe-filters {
     display: flex;
     gap: 10px;
@@ -701,6 +669,7 @@ input {
 }
 
 
+/* Clothing Grid */
 
 .wardrobe-grid {
     display: grid;
@@ -741,8 +710,6 @@ input {
     margin-top: 0;
 }
 
-
-
 .outfit-section {
     margin-top: 25px;
 }
@@ -769,7 +736,6 @@ input {
     gap: 12px;
     margin-top: 20px;
 }
-
 
 
 @media (max-width: 850px) {
@@ -800,8 +766,8 @@ input {
     }
 
 }
-/* Favorites Page */
 
+/* Favoritespage */
 .back-link {
     display: inline-block;
     margin-bottom: 20px;
@@ -857,8 +823,7 @@ input {
 }
 
 
-/*SMALL CATEGORY POPUP */
-
+/* SMALL CATEGORY POPUP */
 .category-section {
     position: relative;
     overflow: visible;
@@ -879,8 +844,7 @@ input {
 }
 
 
-/* Popup Box */
-
+/* Popup */
 .category-modal-content {
     position: relative;
     width: 100%;
@@ -926,6 +890,7 @@ input {
     padding: 10px;
     font-size: 14px;
 }
+
 .close-category-modal {
     position: absolute;
     top: 5px;
@@ -937,11 +902,13 @@ input {
     padding: 0;
     cursor: pointer;
 }
+
 .wardrobe-sidebar,
 .wardrobe-sidebar .dashboard-card,
 .add-item-form {
     overflow: visible;
 }
+
 @media (max-width: 850px) {
 
     .category-modal {
@@ -955,9 +922,99 @@ input {
     }
 
 }
+
 .empty-wardrobe {
     grid-column: 1 / -1;
     text-align: center;
     padding: 40px 15px;
     color: #b94b77;
+}
+
+
+/*CREATE AN OUTFIT GRID  */
+.outfit-preview {
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+
+/* 3 by 3 grid */
+.outfit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+
+/* outfit boxes */
+.outfit-slot {
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    background-color: #fce3ef;
+    border: 2px dashed #dfa0bb;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: 0.2s ease;
+}
+
+
+/* Empty Outfit Box Labels */
+
+.outfit-slot span {
+    color: #c66b90;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+.outfit-slot img {
+    width: 100%;
+    height: 80%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+
+/* Clothing type */
+
+.outfit-slot p {
+    color: #b34d75;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 5px 0 0;
+}
+
+
+.outfit-slot.filled {
+    border: 2px solid #e77ca8;
+    background-color: #fff0f6;
+    cursor: pointer;
+}
+
+.outfit-slot.filled:hover {
+    background-color: #fbd2e4;
+    border-color: #d95b91;
+}
+
+
+/* Clickable clothing item*/
+
+.wardrobe-item:hover {
+    box-shadow: 0 4px 12px rgba(190, 75, 120, 0.2);
+}
+
+.wardrobe-item:active {
+    transform: scale(0.97);
 }

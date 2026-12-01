@@ -246,7 +246,9 @@
                              data-item-id="{{ item.item_id }}"
                              data-type="{{ item.item_name }}"
                              data-category="{{ item.category_id }}"
-                             data-season="{{ item.season or '' }}">
+                             data-season="{{ item.season or '' }}"
+                             data-image="{{ url_for('static', filename=item.image_path) }}"
+                             onclick="selectClothing(this)">
 
                             <img src="{{ url_for('static', filename=item.image_path) }}"
                                  alt="{{ item.item_name }}">
@@ -297,15 +299,62 @@
 
             <div class="outfit-preview">
 
-                <div class="outfit-placeholder">
-                    <p>clothing items</p>
+                <!-- 3 by 3 Outfit Grid -->
+                <div class="outfit-grid">
+
+                    <!-- Top Row -->
+
+                    <div class="outfit-slot" id="necklace-slot">
+                        <span>Necklace</span>
+                    </div>
+
+                    <div class="outfit-slot" id="top-slot">
+                        <span>Top</span>
+                    </div>
+
+                    <div class="outfit-slot" id="hat-slot">
+                        <span>Hat</span>
+                    </div>
+
+
+                    <!-- Middle Row -->
+
+                    <div class="outfit-slot" id="jacket-slot">
+                        <span>Jacket</span>
+                    </div>
+
+                    <div class="outfit-slot" id="bottom-slot">
+                        <span>Bottoms</span>
+                    </div>
+
+                    <div class="outfit-slot" id="bracelet-slot">
+                        <span>Bracelet</span>
+                    </div>
+
+
+                    <!-- Bottom Row -->
+
+                    <div class="outfit-slot" id="extra-left-slot">
+                        <span>Extra Item</span>
+                    </div>
+
+                    <div class="outfit-slot" id="shoes-slot">
+                        <span>Shoes</span>
+                    </div>
+
+                    <div class="outfit-slot" id="extra-right-slot">
+                        <span>Extra Item</span>
+                    </div>
+
                 </div>
 
             </div>
 
             <div class="outfit-buttons">
 
-                <button type="button" class="outline-button">
+                <button type="button"
+                        class="outline-button"
+                        onclick="clearOutfit()">
                     Clear Outfit
                 </button>
 
@@ -441,6 +490,7 @@
 
         });
 
+
         document.addEventListener("keydown", function(event) {
 
             if (event.key === "Escape") {
@@ -452,7 +502,7 @@
         });
 
 
-        // Save category
+        // SAVE CATEGORY
         document.getElementById("newCategoryName")
             .addEventListener("keydown", function(event) {
 
@@ -471,7 +521,6 @@
             });
 
 
-        // Search filter clothing items
         function filterClothing() {
 
             const search = document
@@ -529,6 +578,116 @@
                     items.length > 0 && visibleItems === 0
                     ? "block"
                     : "none";
+
+        }
+
+
+        // OUTFIT BUILDER
+        const outfitSlots = {
+
+            "Shirt": "top-slot",
+            "Blouse": "top-slot",
+            "Sweatshirt": "top-slot",
+            "Sweater": "top-slot",
+            "Tank Top": "top-slot",
+
+            "Jacket": "jacket-slot",
+
+            "Pants": "bottom-slot",
+            "Shorts": "bottom-slot",
+            "Skirt": "bottom-slot",
+
+            "Shoes": "shoes-slot",
+
+            "Necklace": "necklace-slot",
+            "Bracelet": "bracelet-slot",
+            "Hat": "hat-slot"
+
+        };
+
+
+        const slotLabels = {
+
+            "necklace-slot": "Necklace",
+            "top-slot": "Top",
+            "hat-slot": "Hat",
+
+            "jacket-slot": "Jacket",
+            "bottom-slot": "Bottoms",
+            "bracelet-slot": "Bracelet",
+
+            "extra-left-slot": "Extra Item",
+            "shoes-slot": "Shoes",
+            "extra-right-slot": "Extra Item"
+
+        };
+
+
+        let selectedOutfit = {};
+
+
+        function selectClothing(item) {
+
+            const slotId = outfitSlots[item.dataset.type];
+
+            if (!slotId) return;
+
+            const slot = document.getElementById(slotId);
+
+            selectedOutfit[slotId] = item.dataset.itemId;
+
+
+            const image = document.createElement("img");
+
+            image.src = item.dataset.image;
+
+            image.alt = item.dataset.type;
+
+
+            const label = document.createElement("p");
+
+            label.textContent = item.dataset.type;
+
+
+            slot.replaceChildren(image, label);
+
+            slot.classList.add("filled");
+
+
+            slot.onclick = function() {
+
+                removeOutfitItem(slotId);
+
+            };
+
+        }
+
+
+        function removeOutfitItem(slotId) {
+
+            const slot = document.getElementById(slotId);
+
+            const label = document.createElement("span");
+
+            label.textContent = slotLabels[slotId];
+
+            slot.replaceChildren(label);
+
+            slot.classList.remove("filled");
+
+            slot.onclick = null;
+
+            delete selectedOutfit[slotId];
+
+        }
+
+
+// Clear the entire outfit
+        function clearOutfit() {
+
+            Object.keys(slotLabels).forEach(removeOutfitItem);
+
+            selectedOutfit = {};
 
         }
 
