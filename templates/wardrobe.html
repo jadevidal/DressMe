@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>DressMe Wardrobe</title>
-    <link rel="stylesheet" href="static/styles.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body>
 
     <!-- Navigation -->
-    <nav class="wardrobe-nav">
+<nav class="wardrobe-nav">
 
     <a href="/wardrobe" class="nav-logo">
         <img src="{{ url_for('static', filename='images/Dressme.png') }}"
@@ -18,7 +17,7 @@
 
     <div class="nav-links">
         <a href="/favorites">♡ Favorites</a>
-        <li><a href="/">Logout</a></li>
+        <a href="/logout">Logout</a>
     </div>
 
 </nav>
@@ -32,6 +31,7 @@
                 <h1>My Wardrobe</h1>
                 <p>Organize your clothes and create outfits!</p>
             </div>
+
         </header>
 
 
@@ -47,51 +47,135 @@
                     <h2>Add Item</h2>
 
                     <form class="add-item-form"
-                            action="/add_item"
-                            method="POST"
-                            enctype="multipart/form-data">
+                          action="/add_item"
+                          method="POST"
+                          enctype="multipart/form-data">
 
-                        <label for="itemName">Item Name</label>
-                        <input type="text"
-                                id="itemName"
+                        <!-- Clothing Type -->
+                        <label for="itemType">Type</label>
+
+                        <select id="itemType"
                                 name="item_name"
-                                placeholder="Enter item name"
                                 required>
 
+                            <option value="">Choose clothing type</option>
+                            <option value="Shirt">Shirt</option>
+                            <option value="Blouse">Blouse</option>
+                            <option value="Sweatshirt">Sweatshirt</option>
+                            <option value="Sweater">Sweater</option>
+                            <option value="Jacket">Jacket</option>
+                            <option value="Tank Top">Tank Top</option>
+                            <option value="Pants">Pants</option>
+                            <option value="Shorts">Shorts</option>
+                            <option value="Skirt">Skirt</option>
+                            <option value="Shoes">Shoes</option>
+                            <option value="Necklace">Necklace</option>
+                            <option value="Bracelet">Bracelet</option>
+                            <option value="Hat">Hat</option>
+
+                        </select>
+
+
+                        <!-- Category -->
                         <label for="categorySelect">Category</label>
 
                         <div class="category-section">
-                            <select id="categorySelect" required>
+
+                            <select id="categorySelect"
+                                    name="category_id"
+                                    required>
+
                                 <option value="">Choose category</option>
+
+                                {% for category in categories %}
+
+                                    <option value="{{ category.category_id }}">
+                                        {{ category.category_name }}
+                                    </option>
+
+                                {% endfor %}
+
                             </select>
 
-                            <button type="button" class="create-category-btn">
+                            <button type="button"
+                                    class="create-category-btn"
+                                    onclick="openCategoryModal()">
                                 + Create
                             </button>
+
+                            <!-- Create Category Popup -->
+                            <div id="categoryModal" class="category-modal">
+
+                                <div class="category-modal-content">
+
+                                    <button type="button"
+                                            class="close-category-modal"
+                                            onclick="closeCategoryModal()">
+                                        &times;
+                                    </button>
+
+                                    <h2>Create a Category</h2>
+
+                                    <input type="text"
+                                           id="newCategoryName"
+                                           placeholder="Enter category name"
+                                           maxlength="100">
+
+                                    <button type="button"
+                                            class="pink-button"
+                                            id="saveCategoryButton"
+                                            onclick="saveCategory()">
+                                        Save Category
+                                    </button>
+
+                                </div>
+
+                            </div>
+
                         </div>
 
+
+                        <!-- Season -->
                         <label for="season">Season</label>
 
-                        <select id="season">
+                        <select id="season" name="season">
+
                             <option value="">Choose season</option>
                             <option value="Spring">Spring</option>
                             <option value="Summer">Summer</option>
                             <option value="Fall">Fall</option>
                             <option value="Winter">Winter</option>
+
                         </select>
 
-                        <label for="color">Color</label>
-                        <input type="color" id="color">
 
+                        <!-- Color -->
+                        <label for="color">Color</label>
+
+                        <input type="color"
+                               id="color"
+                               name="color">
+
+
+                        <!-- Description -->
                         <label for="description">Description</label>
+
                         <textarea id="description"
+                                  name="item_description"
                                   placeholder="Add a description..."></textarea>
 
+
+                        <!-- Upload Image -->
                         <label for="imageUpload">Upload Image</label>
+
                         <input type="file"
                                id="imageUpload"
-                               accept="image/*">
+                               name="image"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
 
+
+                        <!-- Add Item Button -->
                         <button type="submit" class="pink-button">
                             Add Item
                         </button>
@@ -100,9 +184,6 @@
 
                 </section>
 
-
-
-
             </div>
 
 
@@ -110,28 +191,47 @@
             <section class="dashboard-card clothing-section">
 
                 <div class="section-heading">
+
                     <div>
                         <h2>My Clothing</h2>
                         <p>View and organize clothing items.</p>
                     </div>
+
                 </div>
+
 
                 <!-- Search and Filters -->
                 <div class="wardrobe-filters">
 
                     <input type="search"
-                           placeholder="Search clothing...">
+                           id="clothingSearch"
+                           placeholder="Search clothing..."
+                           oninput="filterClothing()">
 
-                    <select>
+                    <select id="categoryFilter"
+                            onchange="filterClothing()">
+
                         <option value="">All Categories</option>
+
+                        {% for category in categories %}
+
+                            <option value="{{ category.category_id }}">
+                                {{ category.category_name }}
+                            </option>
+
+                        {% endfor %}
+
                     </select>
 
-                    <select>
+                    <select id="seasonFilter"
+                            onchange="filterClothing()">
+
                         <option value="">All Seasons</option>
-                        <option>Spring</option>
-                        <option>Summer</option>
-                        <option>Fall</option>
-                        <option>Winter</option>
+                        <option value="Spring">Spring</option>
+                        <option value="Summer">Summer</option>
+                        <option value="Fall">Fall</option>
+                        <option value="Winter">Winter</option>
+
                     </select>
 
                 </div>
@@ -140,35 +240,43 @@
                 <!-- Clothing Grid -->
                 <div class="wardrobe-grid">
 
-                    <div class="wardrobe-item">
-                        <img src="images/wardrobe1.jpg"
-                             alt="Clothing item">
-                        <h3>Clothing Item 1</h3>
-                        <p>Category</p>
-                    </div>
+                    {% for item in clothing_items %}
 
-                    <div class="wardrobe-item">
-                        <img src="images/wardrobe2.jpg"
-                             alt="Clothing item">
-                        <h3>Clothing Item 2</h3>
-                        <p>Category</p>
-                    </div>
+                        <div class="wardrobe-item"
+                             data-item-id="{{ item.item_id }}"
+                             data-type="{{ item.item_name }}"
+                             data-category="{{ item.category_id }}"
+                             data-season="{{ item.season or '' }}">
 
-                    <div class="wardrobe-item">
-                        <img src="images/wardrobe3.jpg"
-                             alt="Clothing item">
-                        <h3>Clothing Item 3</h3>
-                        <p>Category</p>
-                    </div>
+                            <img src="{{ url_for('static', filename=item.image_path) }}"
+                                 alt="{{ item.item_name }}">
 
-                    <div class="wardrobe-item">
-                        <img src="images/wardrobe4.jpg"
-                             alt="Clothing item">
-                        <h3>Clothing Item 4</h3>
-                        <p>Category</p>
-                    </div>
+                            <h3>Clothing Item {{ loop.index }}</h3>
+
+                            <p>{{ item.item_name }}</p>
+
+                            <p>{{ item.category_name }}</p>
+
+                            <p>{{ item.season or '' }}</p>
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-wardrobe">
+                            Your wardrobe is empty.
+                            Add your first clothing item!
+                        </p>
+
+                    {% endfor %}
 
                 </div>
+
+                <p id="noSearchResults"
+                   class="empty-wardrobe"
+                   style="display: none;">
+                    No matching clothing items found.
+                </p>
 
             </section>
 
@@ -179,10 +287,12 @@
         <section class="dashboard-card outfit-section">
 
             <div class="section-heading">
+
                 <div>
                     <h2>Create an Outfit</h2>
                     <p>Select clothing items to put together an outfit.</p>
                 </div>
+
             </div>
 
             <div class="outfit-preview">
@@ -194,6 +304,7 @@
             </div>
 
             <div class="outfit-buttons">
+
                 <button type="button" class="outline-button">
                     Clear Outfit
                 </button>
@@ -201,11 +312,227 @@
                 <button type="button" class="pink-button">
                     Save Outfit
                 </button>
+
             </div>
 
         </section>
 
     </main>
+
+
+    <script>
+
+        function openCategoryModal() {
+
+            const popup = document.getElementById("categoryModal");
+
+            if (popup.style.display === "block") {
+
+                closeCategoryModal();
+
+            } else {
+
+                popup.style.display = "block";
+
+                document.getElementById("newCategoryName").focus();
+
+            }
+
+        }
+
+
+        function closeCategoryModal() {
+
+            document.getElementById("categoryModal")
+                .style.display = "none";
+
+            document.getElementById("newCategoryName")
+                .value = "";
+
+        }
+
+
+        async function saveCategory() {
+
+            const categoryName = document
+                .getElementById("newCategoryName")
+                .value.trim();
+
+            const saveButton = document
+                .getElementById("saveCategoryButton");
+
+            if (!categoryName) {
+
+                alert("Please enter a category name.");
+                return;
+
+            }
+
+            const formData = new FormData();
+
+            formData.append("category_name", categoryName);
+
+            saveButton.disabled = true;
+
+            try {
+
+                const response = await fetch("/create_category", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    alert(data.error || "Unable to save category.");
+                    return;
+
+                }
+
+                const select = document
+                    .getElementById("categorySelect");
+
+                const option = document.createElement("option");
+
+                option.value = data.category_id;
+                option.textContent = data.category_name;
+
+                select.appendChild(option);
+
+                select.value = data.category_id;
+
+                const filter = document
+                    .getElementById("categoryFilter");
+
+                const filterOption = document
+                    .createElement("option");
+
+                filterOption.value = data.category_id;
+                filterOption.textContent = data.category_name;
+
+                filter.appendChild(filterOption);
+
+                closeCategoryModal();
+
+            } catch (error) {
+
+                alert("Unable to save category.");
+
+            } finally {
+
+                saveButton.disabled = false;
+
+            }
+
+        }
+
+
+        document.addEventListener("click", function(event) {
+
+            const categorySection =
+                document.querySelector(".category-section");
+
+            if (!categorySection.contains(event.target)) {
+
+                closeCategoryModal();
+
+            }
+
+        });
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "Escape") {
+
+                closeCategoryModal();
+
+            }
+
+        });
+
+
+        // Save category
+        document.getElementById("newCategoryName")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    if (!document.getElementById("saveCategoryButton").disabled) {
+
+                        saveCategory();
+
+                    }
+
+                }
+
+            });
+
+
+        // Search filter clothing items
+        function filterClothing() {
+
+            const search = document
+                .getElementById("clothingSearch")
+                .value.toLowerCase().trim();
+
+            const category = document
+                .getElementById("categoryFilter")
+                .value;
+
+            const season = document
+                .getElementById("seasonFilter")
+                .value;
+
+            const items = document
+                .querySelectorAll(".wardrobe-item");
+
+            let visibleItems = 0;
+
+            items.forEach(function(item) {
+
+                const itemText = item.textContent.toLowerCase();
+
+                const itemCategory = item.dataset.category;
+
+                const itemSeason = item.dataset.season;
+
+                const matchesSearch =
+                    itemText.includes(search);
+
+                const matchesCategory =
+                    category === "" || itemCategory === category;
+
+                const matchesSeason =
+                    season === "" || itemSeason === season;
+
+                if (matchesSearch &&
+                    matchesCategory &&
+                    matchesSeason) {
+
+                    item.style.display = "";
+
+                    visibleItems++;
+
+                } else {
+
+                    item.style.display = "none";
+
+                }
+
+            });
+
+            document.getElementById("noSearchResults")
+                .style.display =
+                    items.length > 0 && visibleItems === 0
+                    ? "block"
+                    : "none";
+
+        }
+
+    </script>
 
 </body>
 </html>
