@@ -154,6 +154,14 @@ def wardrobe():
 
     return render_template("wardrobe.html")
 
+
+@app.route("/favorites")
+def favorites():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    
+    return render_template('favorites.html')
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001,use_reloader=False)
     
