@@ -8,19 +8,19 @@
 <body>
 
     <!-- Navigation -->
-<nav class="wardrobe-nav">
+    <nav class="wardrobe-nav">
 
-    <a href="/wardrobe" class="nav-logo">
-        <img src="{{ url_for('static', filename='images/Dressme.png') }}"
-             alt="DressMe Logo">
-    </a>
+        <a href="/wardrobe" class="nav-logo">
+            <img src="{{ url_for('static', filename='images/Dressme.png') }}"
+                 alt="DressMe Logo">
+        </a>
 
-    <div class="nav-links">
-        <a href="/favorites">♡ Favorites</a>
-        <li><a href="/">Logout</a></li>
-    </div>
+        <div class="nav-links">
+            <a href="/favorites">♡ Favorites</a>
+            <li><a href="/">Logout</a></li>
+        </div>
 
-</nav>
+    </nav>
 
     <main class="wardrobe-page">
 
@@ -33,7 +33,6 @@
             </div>
 
         </header>
-
 
         <!-- Main Dashboard -->
         <div class="wardrobe-dashboard">
@@ -74,7 +73,6 @@
                             <option value="Hat">Hat</option>
 
                         </select>
-
 
                         <!-- Category -->
                         <label for="categorySelect">Category</label>
@@ -134,7 +132,6 @@
 
                         </div>
 
-
                         <!-- Season -->
                         <label for="season">Season</label>
 
@@ -148,7 +145,6 @@
 
                         </select>
 
-
                         <!-- Color -->
                         <label for="color">Color</label>
 
@@ -156,14 +152,12 @@
                                id="color"
                                name="color">
 
-
                         <!-- Description -->
                         <label for="description">Description</label>
 
                         <textarea id="description"
                                   name="item_description"
                                   placeholder="Add a description..."></textarea>
-
 
                         <!-- Upload Image -->
                         <label for="imageUpload">Upload Image</label>
@@ -173,7 +167,6 @@
                                name="image"
                                accept="image/jpeg,image/png,image/webp"
                                required>
-
 
                         <!-- Add Item Button -->
                         <button type="submit" class="pink-button">
@@ -186,7 +179,6 @@
 
             </div>
 
-
             <!-- RIGHT SIDE -->
             <section class="dashboard-card clothing-section">
 
@@ -198,7 +190,6 @@
                     </div>
 
                 </div>
-
 
                 <!-- Search and Filters -->
                 <div class="wardrobe-filters">
@@ -236,57 +227,54 @@
 
                 </div>
 
+                <!-- Clothing Grid -->
+                <div class="wardrobe-grid">
 
-                <
-<!-- Clothing Grid -->
-<div class="wardrobe-grid">
+                    {% for item in clothing_items %}
 
-    {% for item in clothing_items %}
+                        <div class="wardrobe-item"
+                             data-item-id="{{ item.item_id }}"
+                             data-type="{{ item.item_name }}"
+                             data-category="{{ item.category_id }}"
+                             data-category-name="{{ item.category_name }}"
+                             data-season="{{ item.season or '' }}"
+                             data-color="{{ item.color or '' }}"
+                             data-description="{{ item.item_description or '' }}"
+                             data-image="{{ url_for('static', filename=item.image_path) }}"
+                             onclick="openItemDetails(this)">
 
-        <div class="wardrobe-item"
-             data-item-id="{{ item.item_id }}"
-             data-type="{{ item.item_name }}"
-             data-category="{{ item.category_id }}"
-             data-category-name="{{ item.category_name }}"
-             data-season="{{ item.season or '' }}"
-             data-color="{{ item.color or '' }}"
-             data-description="{{ item.item_description or '' }}"
-             data-image="{{ url_for('static', filename=item.image_path) }}"
-             onclick="openItemDetails(this)">
+                            <!-- Add to Outfit Button -->
+                            <button type="button"
+                                    class="add-to-outfit-btn"
+                                    title="Add to outfit"
+                                    aria-label="Add to outfit"
+                                    onclick="event.stopPropagation(); selectClothing(this.closest('.wardrobe-item'))">
+                                +
+                            </button>
 
-            <!-- Add to Outfit Button -->
-            <button type="button"
-                    class="add-to-outfit-btn"
-                    title="Add to outfit"
-                    aria-label="Add to outfit"
-                    onclick="event.stopPropagation(); selectClothing(this.closest('.wardrobe-item'))">
-                +
-            </button>
+                            <img src="{{ url_for('static', filename=item.image_path) }}"
+                                 alt="{{ item.item_name }}">
 
-            <img src="{{ url_for('static', filename=item.image_path) }}"
-                 alt="{{ item.item_name }}">
+                            <h3>Clothing Item {{ loop.index }}</h3>
 
-            <h3>Clothing Item {{ loop.index }}</h3>
+                            <p>{{ item.item_name }}</p>
 
-            <p>{{ item.item_name }}</p>
+                            <p>{{ item.category_name }}</p>
 
-            <p>{{ item.category_name }}</p>
+                            <p>{{ item.season or '' }}</p>
 
-            <p>{{ item.season or '' }}</p>
+                        </div>
 
-        </div>
+                    {% else %}
 
-    {% else %}
+                        <p class="empty-wardrobe">
+                            Your wardrobe is empty.
+                            Add your first clothing item!
+                        </p>
 
-        <p class="empty-wardrobe">
-            Your wardrobe is empty.
-            Add your first clothing item!
-        </p>
+                    {% endfor %}
 
-    {% endfor %}
-
-</div>
-
+                </div>
 
                 <p id="noSearchResults"
                    class="empty-wardrobe"
@@ -297,7 +285,6 @@
             </section>
 
         </div>
-
 
         <!-- Outfit Preview Section -->
         <section class="dashboard-card outfit-section">
@@ -330,7 +317,6 @@
                         <span>Hat</span>
                     </div>
 
-
                     <!-- Middle Row -->
 
                     <div class="outfit-slot" id="jacket-slot">
@@ -344,7 +330,6 @@
                     <div class="outfit-slot" id="bracelet-slot">
                         <span>Bracelet</span>
                     </div>
-
 
                     <!-- Bottom Row -->
 
@@ -382,67 +367,339 @@
 
     </main>
 
+    <!-- Clothing Item Details Popup -->
+    <div id="itemDetailsModal" class="item-details-modal">
 
-<!-- Clothing Item Details Popup -->
-<div id="itemDetailsModal" class="item-details-modal">
+        <div class="item-details-content">
 
-    <div class="item-details-content">
+            <button type="button"
+                    class="close-item-details"
+                    aria-label="Close item details"
+                    onclick="closeItemDetails()">
+                &times;
+            </button>
+
+            <h2 id="detailsTitle">Clothing Item</h2>
+
+            <img id="detailsImage"
+                 class="details-image"
+                 src=""
+                 alt="Clothing item">
+
+            <div class="item-details-info">
+
+                <p>
+                    <strong>Type:</strong>
+                    <span id="detailsType"></span>
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    <span id="detailsCategory"></span>
+                </p>
+
+                <p>
+                    <strong>Season:</strong>
+                    <span id="detailsSeason"></span>
+                </p>
+
+                <p class="details-color-row">
+                    <strong>Color:</strong>
+                    <span id="detailsColorSwatch"></span>
+                    <span id="detailsColor"></span>
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    <span id="detailsDescription"></span>
+                </p>
+
+            </div>
+
+            <!-- Add to Outfit and Edit Buttons -->
+            <div id="detailsActions" class="details-actions">
+
+                <button type="button"
+                        class="pink-button"
+                        onclick="addFromDetails()">
+                    + Add to Outfit
+                </button>
+
+                <button type="button"
+                        class="outline-button"
+                        onclick="editItemDetails()">
+                    Edit
+                </button>
+
+            </div>
+
+            <!-- Edit Clothing Item Form -->
+            <form id="editItemForm"
+                  class="edit-item-form"
+                  style="display: none;"
+                  onsubmit="saveItemChanges(event)">
+
+                <label for="editType">Type</label>
+
+                <select id="editType" name="item_name" required>
+
+                    <option value="Shirt">Shirt</option>
+                    <option value="Blouse">Blouse</option>
+                    <option value="Sweatshirt">Sweatshirt</option>
+                    <option value="Sweater">Sweater</option>
+                    <option value="Jacket">Jacket</option>
+                    <option value="Tank Top">Tank Top</option>
+                    <option value="Pants">Pants</option>
+                    <option value="Shorts">Shorts</option>
+                    <option value="Skirt">Skirt</option>
+                    <option value="Shoes">Shoes</option>
+                    <option value="Necklace">Necklace</option>
+                    <option value="Bracelet">Bracelet</option>
+                    <option value="Hat">Hat</option>
+
+                </select>
+
+                <label for="editCategory">Category</label>
+
+                <select id="editCategory"
+                        name="category_id"
+                        required>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category.category_id }}">
+                            {{ category.category_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="editSeason">Season</label>
+
+                <select id="editSeason" name="season">
+
+                    <option value="">Choose season</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Summer">Summer</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Winter">Winter</option>
+
+                </select>
+
+                <label for="editColor">Color</label>
+
+                <input type="color"
+                       id="editColor"
+                       name="color">
+
+                <label for="editDescription">Description</label>
+
+                <textarea id="editDescription"
+                          name="item_description"></textarea>
+
+                <label for="editImage">Replace Image</label>
+
+                <input type="file"
+                       id="editImage"
+                       name="image"
+                       accept="image/jpeg,image/png,image/webp">
+
+                <div class="details-actions">
+
+                    <button type="submit" class="pink-button">
+                        Save Changes
+                    </button>
+
+                    <button type="button"
+                            class="outline-button"
+                            onclick="cancelItemEdit()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- DRESSME HELP BUTTON -->
+
+    <button type="button"
+            class="help-toggle"
+            aria-controls="helpSidebar"
+            aria-expanded="false"
+            onclick="openHelpSidebar()">
+        ? How to Use DressMe
+    </button>
+
+
+    <!-- HELP SIDEBAR OVERLAY -->
+
+    <div id="helpOverlay"
+         class="help-overlay"
+         onclick="closeHelpSidebar()">
+    </div>
+
+
+    <!-- DRESSME HELP SIDEBAR -->
+
+    <aside id="helpSidebar"
+           class="help-sidebar"
+           aria-labelledby="helpTitle"
+           aria-hidden="true"
+           inert>
 
         <button type="button"
-                class="close-item-details"
-                aria-label="Close item details"
-                onclick="closeItemDetails()">
+                class="close-help"
+                aria-label="Close guide"
+                onclick="closeHelpSidebar()">
             &times;
         </button>
 
-        <h2 id="detailsTitle">Clothing Item</h2>
+        <h2 id="helpTitle">DressMe Guide ♡</h2>
 
-        <img id="detailsImage"
-             class="details-image"
-             src=""
-             alt="Clothing item">
+        <p class="help-intro">
+            Everything you need to know about using DressMe!
+        </p>
 
-        <div class="item-details-info">
 
-            <p>
-                <strong>Type:</strong>
-                <span id="detailsType"></span>
-            </p>
+        <!-- Step 1 -->
 
-            <p>
-                <strong>Category:</strong>
-                <span id="detailsCategory"></span>
-            </p>
+        <div class="help-step">
+
+            <h3>1. Add Clothing</h3>
 
             <p>
-                <strong>Season:</strong>
-                <span id="detailsSeason"></span>
-            </p>
-
-            <p class="details-color-row">
-                <strong>Color:</strong>
-                <span id="detailsColorSwatch"></span>
-                <span id="detailsColor"></span>
-            </p>
-
-            <p>
-                <strong>Description:</strong>
-                <span id="detailsDescription"></span>
+                Select your clothing type, category, season,
+                and color. Add a description and upload a
+                picture of your clothing item. Click Add Item
+                to save it to your wardrobe.
             </p>
 
         </div>
 
-        <button type="button"
-                class="pink-button"
-                onclick="addFromDetails()">
-            + Add to Outfit
-        </button>
 
-    </div>
+        <!-- Step 2 -->
 
-</div>
+        <div class="help-step">
+
+            <h3>2. Create Categories</h3>
+
+            <p>
+                Click the + Create button next to Category.
+                Enter a category name such as Casual,
+                Going Out, Work, or Formal.
+                Click Save Category to add it to your wardrobe.
+            </p>
+
+        </div>
+
+
+        <!-- Step 3 -->
+
+        <div class="help-step">
+
+            <h3>3. Find Your Clothing</h3>
+
+            <p>
+                Use the search bar to find clothing items.
+                You can also filter your wardrobe by
+                category or season to find exactly
+                what you are looking for.
+            </p>
+
+        </div>
+
+
+        <!-- Step 4 -->
+
+        <div class="help-step">
+
+            <h3>4. View and Edit Clothing</h3>
+
+            <p>
+                Click on a clothing picture to view its
+                details. Click Edit to update its type,
+                category, season, color, description,
+                or image. Click Save Changes when finished.
+            </p>
+
+        </div>
+
+
+        <!-- Step 5 -->
+
+        <div class="help-step">
+
+            <h3>5. Create an Outfit</h3>
+
+            <p>
+                Click the + button on a clothing item
+                to add it to your outfit. Each item will
+                automatically appear in its appropriate
+                section of the outfit grid.
+            </p>
+
+        </div>
+
+
+        <!-- Step 6 -->
+
+        <div class="help-step">
+
+            <h3>6. Remove Clothing from an Outfit</h3>
+
+            <p>
+                Click a clothing item inside the outfit
+                grid to remove it. Click Clear Outfit
+                to start over with an empty grid.
+            </p>
+
+        </div>
+
+
+        <!-- Step 7 -->
+
+        <div class="help-step">
+
+            <h3>7. Favorites</h3>
+
+            <p>
+                Click Favorites in the navigation bar
+                to access your Favorites page.
+            </p>
+
+        </div>
+
+
+        <!-- Step 8 -->
+
+        <div class="help-step">
+
+            <h3>8. Log Out</h3>
+
+            <p>
+                Click Logout in the navigation bar
+                when you are finished using DressMe.
+            </p>
+
+        </div>
+
+
+        <p class="help-footer">
+            Happy styling! ♡
+        </p>
+
+    </aside>
+
 
     <script>
+
+        // CREATE CATEGORY POPUP
 
         function openCategoryModal() {
 
@@ -575,7 +832,8 @@
         });
 
 
-        // SAVE CATEGORY
+        // SAVE CATEGORY WITH ENTER KEY
+
         document.getElementById("newCategoryName")
             .addEventListener("keydown", function(event) {
 
@@ -593,6 +851,8 @@
 
             });
 
+
+        // SEARCH AND FILTER CLOTHING
 
         function filterClothing() {
 
@@ -615,7 +875,13 @@
 
             items.forEach(function(item) {
 
-                const itemText = item.textContent.toLowerCase();
+                const itemText = [
+                    item.dataset.type,
+                    item.dataset.categoryName,
+                    item.dataset.season,
+                    item.dataset.color,
+                    item.dataset.description
+                ].join(" ").toLowerCase();
 
                 const itemCategory = item.dataset.category;
 
@@ -656,6 +922,7 @@
 
 
         // OUTFIT BUILDER
+
         const outfitSlots = {
 
             "Shirt": "top-slot",
@@ -709,23 +976,19 @@
 
             selectedOutfit[slotId] = item.dataset.itemId;
 
-
             const image = document.createElement("img");
 
             image.src = item.dataset.image;
 
             image.alt = item.dataset.type;
 
-
             const label = document.createElement("p");
 
             label.textContent = item.dataset.type;
 
-
             slot.replaceChildren(image, label);
 
             slot.classList.add("filled");
-
 
             slot.onclick = function() {
 
@@ -755,7 +1018,8 @@
         }
 
 
-// Clear the entire outfit
+        // CLEAR THE ENTIRE OUTFIT
+
         function clearOutfit() {
 
             Object.keys(slotLabels).forEach(removeOutfitItem);
@@ -764,257 +1028,346 @@
 
         }
 
-// CLOTHING ITEM DETAILS
 
-let activeClothingItem = null;
+        // CLOTHING ITEM DETAILS
 
-function openItemDetails(item) {
+        let activeClothingItem = null;
 
-    activeClothingItem = item;
 
-    document.getElementById("detailsTitle")
-        .textContent = item.querySelector("h3").textContent;
+        function openItemDetails(item) {
 
-    document.getElementById("detailsImage")
-        .src = item.dataset.image;
+            cancelItemEdit();
 
-    document.getElementById("detailsImage")
-        .alt = item.dataset.type;
+            activeClothingItem = item;
 
-    document.getElementById("detailsType")
-        .textContent = item.dataset.type;
+            document.getElementById("detailsTitle")
+                .textContent = item.querySelector("h3").textContent;
 
-    document.getElementById("detailsCategory")
-        .textContent = item.dataset.categoryName;
+            document.getElementById("detailsImage")
+                .src = item.dataset.image;
 
-    document.getElementById("detailsSeason")
-        .textContent = item.dataset.season || "Not specified";
+            document.getElementById("detailsImage")
+                .alt = item.dataset.type;
 
-    document.getElementById("detailsColor")
-        .textContent = item.dataset.color || "Not specified";
+            document.getElementById("detailsType")
+                .textContent = item.dataset.type;
 
-    document.getElementById("detailsColorSwatch")
-        .style.backgroundColor = item.dataset.color || "transparent";
+            document.getElementById("detailsCategory")
+                .textContent = item.dataset.categoryName;
 
-    document.getElementById("detailsDescription")
-        .textContent = item.dataset.description || "No description added.";
+            document.getElementById("detailsSeason")
+                .textContent = item.dataset.season || "Not specified";
 
-    const popup = document.getElementById("itemDetailsModal");
+            document.getElementById("detailsColor")
+                .textContent = item.dataset.color || "Not specified";
 
-    popup.style.display = "block";
+            document.getElementById("detailsColorSwatch")
+                .style.backgroundColor =
+                    item.dataset.color || "transparent";
 
-    const card = item.getBoundingClientRect();
+            document.getElementById("detailsDescription")
+                .textContent =
+                    item.dataset.description || "No description added.";
 
-    let left = card.right + 12;
+            const popup = document.getElementById("itemDetailsModal");
 
-    if (left + popup.offsetWidth > window.innerWidth - 10) {
-        left = card.left - popup.offsetWidth - 12;
-    }
+            popup.style.display = "block";
 
-    left = Math.max(10, left);
+            const card = item.getBoundingClientRect();
 
-    let top = Math.min(
-        card.top,
-        window.innerHeight - popup.offsetHeight - 10
-    );
+            let left = card.right + 12;
 
-    popup.style.left = left + "px";
-    popup.style.top = Math.max(10, top) + "px";
-}
+            if (left + popup.offsetWidth > window.innerWidth - 10) {
 
+                left = card.left - popup.offsetWidth - 12;
 
-function closeItemDetails() {
-
-    document.getElementById("itemDetailsModal")
-        .style.display = "none";
-
-    activeClothingItem = null;
-}
-
-
-function addFromDetails() {
-
-    if (activeClothingItem) {
-
-        selectClothing(activeClothingItem);
-
-        closeItemDetails();
-
-    }
-
-}
-
-
-// Close popup when clicking outside
-document.addEventListener("click", function(event) {
-
-    const popup = document.getElementById("itemDetailsModal");
-
-    if (!popup.contains(event.target) &&
-        !event.target.closest(".wardrobe-item")) {
-
-        closeItemDetails();
-
-    }
-
-});
-
-document.addEventListener("keydown", function(event) {
-
-    if (event.key === "Escape") {
-
-        closeItemDetails();
-
-    }
-
-});
-
-window.addEventListener("resize", closeItemDetails);
-window.addEventListener("scroll", closeItemDetails);
-
-// EDIT CLOTHING DETAILS
-
-function editItemDetails() {
-
-    if (!activeClothingItem) return;
-
-    const item = activeClothingItem;
-
-    document.getElementById("editItemForm").reset();
-
-    document.getElementById("editCategory").innerHTML =
-        document.getElementById("categorySelect").innerHTML;
-
-    document.getElementById("editType").value =
-        item.dataset.type;
-
-    document.getElementById("editCategory").value =
-        item.dataset.category;
-
-    document.getElementById("editSeason").value =
-        item.dataset.season;
-
-    document.getElementById("editColor").value =
-        item.dataset.color || "#000000";
-
-    document.getElementById("editDescription").value =
-        item.dataset.description || "";
-
-    document.querySelector(".item-details-info")
-        .style.display = "none";
-
-    document.getElementById("detailsActions")
-        .style.display = "none";
-
-    document.getElementById("editItemForm")
-        .style.display = "flex";
-
-    const popup = document.getElementById("itemDetailsModal");
-
-    popup.style.top = Math.max(
-        10,
-        Math.min(
-            popup.offsetTop,
-            window.innerHeight - popup.offsetHeight - 10
-        )
-    ) + "px";
-}
-
-
-function cancelItemEdit() {
-
-    document.getElementById("editItemForm").reset();
-
-    document.getElementById("editItemForm")
-        .style.display = "none";
-
-    document.querySelector(".item-details-info")
-        .style.display = "";
-
-    document.getElementById("detailsActions")
-        .style.display = "flex";
-
-}
-
-
-async function saveItemChanges(event) {
-
-    event.preventDefault();
-
-    if (!activeClothingItem) return;
-
-    const item = activeClothingItem;
-
-    const form = document.getElementById("editItemForm");
-
-    const formData = new FormData(form);
-
-    const saveButton = form.querySelector(
-        'button[type="submit"]'
-    );
-
-    saveButton.disabled = true;
-
-    try {
-
-        const response = await fetch(
-            "/edit_item/" + item.dataset.itemId,
-            {
-                method: "POST",
-                body: formData
             }
-        );
 
-        const data = await response.json();
+            left = Math.max(10, left);
 
-        if (!response.ok) {
-
-            alert(data.error || "Unable to save changes.");
-            return;
-
-        }
-
-        const selectedSlots = Object.keys(selectedOutfit)
-            .filter(slotId =>
-                selectedOutfit[slotId] === item.dataset.itemId
+            let top = Math.min(
+                card.top,
+                window.innerHeight - popup.offsetHeight - 10
             );
 
-        selectedSlots.forEach(removeOutfitItem);
+            popup.style.left = left + "px";
 
-        item.dataset.type = data.item_name;
-        item.dataset.category = data.category_id;
-        item.dataset.categoryName = data.category_name;
-        item.dataset.season = data.season;
-        item.dataset.color = data.color;
-        item.dataset.description = data.description;
-        item.dataset.image = data.image;
+            popup.style.top = Math.max(10, top) + "px";
 
-        item.querySelector("img").src = data.image;
-        item.querySelector("img").alt = data.item_name;
-
-        if (selectedSlots.length > 0) {
-            selectClothing(item);
         }
 
-        filterClothing();
 
-        cancelItemEdit();
+        function closeItemDetails() {
 
-        if (activeClothingItem === item) {
-            openItemDetails(item);
+            cancelItemEdit();
+
+            document.getElementById("itemDetailsModal")
+                .style.display = "none";
+
+            activeClothingItem = null;
+
         }
 
-    } catch (error) {
 
-        alert("Unable to update clothing item.");
+        function addFromDetails() {
 
-    } finally {
+            if (activeClothingItem) {
 
-        saveButton.disabled = false;
+                selectClothing(activeClothingItem);
 
-    }
+                closeItemDetails();
 
-}
+            }
+
+        }
+
+
+        // CLOSE POPUP WHEN CLICKING OUTSIDE
+
+        document.addEventListener("click", function(event) {
+
+            const popup = document.getElementById("itemDetailsModal");
+
+            if (!popup.contains(event.target) &&
+                !event.target.closest(".wardrobe-item")) {
+
+                closeItemDetails();
+
+            }
+
+        });
+
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "Escape") {
+
+                closeItemDetails();
+
+            }
+
+        });
+
+
+        window.addEventListener("resize", closeItemDetails);
+
+        window.addEventListener("scroll", closeItemDetails);
+
+
+        // EDIT CLOTHING DETAILS
+
+        function editItemDetails() {
+
+            if (!activeClothingItem) return;
+
+            const item = activeClothingItem;
+
+            document.getElementById("editItemForm").reset();
+
+            document.getElementById("editCategory").innerHTML =
+                document.getElementById("categorySelect").innerHTML;
+
+            document.getElementById("editType").value =
+                item.dataset.type;
+
+            document.getElementById("editCategory").value =
+                item.dataset.category;
+
+            document.getElementById("editSeason").value =
+                item.dataset.season;
+
+            document.getElementById("editColor").value =
+                item.dataset.color || "#000000";
+
+            document.getElementById("editDescription").value =
+                item.dataset.description || "";
+
+            document.querySelector(".item-details-info")
+                .style.display = "none";
+
+            document.getElementById("detailsActions")
+                .style.display = "none";
+
+            document.getElementById("editItemForm")
+                .style.display = "flex";
+
+            const popup = document.getElementById("itemDetailsModal");
+
+            popup.style.top = Math.max(
+                10,
+                Math.min(
+                    popup.offsetTop,
+                    window.innerHeight - popup.offsetHeight - 10
+                )
+            ) + "px";
+
+        }
+
+
+        function cancelItemEdit() {
+
+            document.getElementById("editItemForm").reset();
+
+            document.getElementById("editItemForm")
+                .style.display = "none";
+
+            document.querySelector(".item-details-info")
+                .style.display = "";
+
+            document.getElementById("detailsActions")
+                .style.display = "flex";
+
+        }
+
+
+        async function saveItemChanges(event) {
+
+            event.preventDefault();
+
+            if (!activeClothingItem) return;
+
+            const item = activeClothingItem;
+
+            const form = document.getElementById("editItemForm");
+
+            const formData = new FormData(form);
+
+            const saveButton = form.querySelector(
+                'button[type="submit"]'
+            );
+
+            saveButton.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    "/edit_item/" + item.dataset.itemId,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    alert(data.error || "Unable to save changes.");
+                    return;
+
+                }
+
+                const selectedSlots = Object.keys(selectedOutfit)
+                    .filter(slotId =>
+                        selectedOutfit[slotId] === item.dataset.itemId
+                    );
+
+                selectedSlots.forEach(removeOutfitItem);
+
+                item.dataset.type = data.item_name;
+                item.dataset.category = data.category_id;
+                item.dataset.categoryName = data.category_name;
+                item.dataset.season = data.season || "";
+                item.dataset.color = data.color || "";
+                item.dataset.description = data.description || "";
+                item.dataset.image = data.image;
+
+                item.querySelector("img").src = data.image;
+                item.querySelector("img").alt = data.item_name;
+
+                if (selectedSlots.length > 0) {
+
+                    selectClothing(item);
+
+                }
+
+                filterClothing();
+
+                if (activeClothingItem === item) {
+
+                    cancelItemEdit();
+
+                    openItemDetails(item);
+
+                }
+
+            } catch (error) {
+
+                alert("Unable to update clothing item.");
+
+            } finally {
+
+                saveButton.disabled = false;
+
+            }
+
+        }
+
+
+        // DRESSME HELP SIDEBAR
+
+        function openHelpSidebar() {
+
+            closeItemDetails();
+
+            closeCategoryModal();
+
+            const sidebar =
+                document.getElementById("helpSidebar");
+
+            sidebar.inert = false;
+
+            sidebar.setAttribute("aria-hidden", "false");
+
+            sidebar.classList.add("open");
+
+            document.getElementById("helpOverlay")
+                .classList.add("active");
+
+            document.querySelector(".help-toggle")
+                .setAttribute("aria-expanded", "true");
+
+            sidebar.querySelector(".close-help").focus();
+
+        }
+
+
+        function closeHelpSidebar() {
+
+            const sidebar =
+                document.getElementById("helpSidebar");
+
+            document.querySelector(".help-toggle").focus();
+
+            document.querySelector(".help-toggle")
+                .setAttribute("aria-expanded", "false");
+
+            sidebar.classList.remove("open");
+
+            sidebar.setAttribute("aria-hidden", "true");
+
+            sidebar.inert = true;
+
+            document.getElementById("helpOverlay")
+                .classList.remove("active");
+
+        }
+
+
+        // CLOSE HELP SIDEBAR WITH ESCAPE KEY
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "Escape" &&
+                document.getElementById("helpSidebar")
+                    .classList.contains("open")) {
+
+                closeHelpSidebar();
+
+            }
+
+        });
+
     </script>
 
 </body>
