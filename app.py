@@ -92,8 +92,12 @@ def login():
 
             return redirect(url_for("wardrobe"))
         else:
-            return "Incorrect username or password"
-
+            return render_template(
+                "login.html",
+                error="Incorrect username or password. Please try again.",
+                username=username
+            )
+        
     return render_template("login.html")
 
 
@@ -290,7 +294,9 @@ def add_item():
     category_id = request.form.get("category_id")
     season = request.form.get("season")
     color = request.form.get("color")
-    description = request.form.get("item_description")
+    description = request.form.get("item_description", "").strip()
+    if len(description) > 200:
+        return "Description must be 200 characters or less.", 400
 
     image = request.files.get("image")
 

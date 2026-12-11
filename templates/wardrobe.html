@@ -28,8 +28,8 @@
         <header class="wardrobe-header">
 
             <div>
-                <h1>My Wardrobe</h1>
-                <p>Organize your clothes and create outfits!</p>
+                <h1>Hi, {{ session['username'] }}!</h1>
+                <p>What are we wearing today?</p>
             </div>
 
         </header>
@@ -156,8 +156,10 @@
                         <label for="description">Description</label>
 
                         <textarea id="description"
-                                  name="item_description"
-                                  placeholder="Add a description..."></textarea>
+                            name="item_description"
+                            maxlength="200"
+                            placeholder="Add a description..."></textarea>
+                        <class="char-count" id="descriptionCount">
 
                         <!-- Upload Image -->
                         <label for="imageUpload">Upload Image</label>
@@ -185,7 +187,7 @@
                 <div class="section-heading">
 
                     <div>
-                        <h2>My Clothing</h2>
+                        <h2>My Wardrobe</h2>
                         <p>View and organize clothing items.</p>
                     </div>
 
@@ -242,7 +244,15 @@
                              data-description="{{ item.item_description or '' }}"
                              data-image="{{ url_for('static', filename=item.image_path) }}"
                              onclick="openItemDetails(this)">
-
+                            
+                            <!-- Edit Button -->
+                            <button type="button"
+                                    class="edit-item-btn"
+                                    title="Edit item"
+                                    aria-label="Edit item"
+                                    onclick="event.stopPropagation(); openItemDetails(this.closest('.wardrobe-item')); editItemDetails();">
+                                &#8943;
+                            </button>
                             <!-- Add to Outfit Button -->
                             <button type="button"
                                     class="add-to-outfit-btn"
@@ -293,7 +303,6 @@
 
                 <div>
                     <h2>Create an Outfit</h2>
-                    <p>Select clothing items to put together an outfit.</p>
                 </div>
 
             </div>
@@ -357,8 +366,12 @@
                     Clear Outfit
                 </button>
 
-                <button type="button" class="pink-button">
-                    Save Outfit
+                <button type="button"
+                        id="saveOutfitButton"
+                        class="heart-button"
+                        title="Save outfit"
+                        aria-label="Save outfit">
+                    &#9825;
                 </button>
 
             </div>
@@ -387,11 +400,6 @@
                  alt="Clothing item">
 
             <div class="item-details-info">
-
-                <p>
-                    <strong>Type:</strong>
-                    <span id="detailsType"></span>
-                </p>
 
                 <p>
                     <strong>Category:</strong>
@@ -496,7 +504,8 @@
                 <label for="editDescription">Description</label>
 
                 <textarea id="editDescription"
-                          name="item_description"></textarea>
+                    name="item_description"
+                    maxlength="200"></textarea>
 
                 <label for="editImage">Replace Image</label>
 
@@ -565,6 +574,7 @@
         <p class="help-intro">
             Everything you need to know about using DressMe!
         </p>
+        
 
 
         <!-- Step 1 -->
@@ -982,11 +992,7 @@
 
             image.alt = item.dataset.type;
 
-            const label = document.createElement("p");
-
-            label.textContent = item.dataset.type;
-
-            slot.replaceChildren(image, label);
+            slot.replaceChildren(image);
 
             slot.classList.add("filled");
 
@@ -1041,17 +1047,14 @@
             activeClothingItem = item;
 
             document.getElementById("detailsTitle")
-                .textContent = item.querySelector("h3").textContent;
+                .textContent = item.dataset.type
 
             document.getElementById("detailsImage")
                 .src = item.dataset.image;
 
             document.getElementById("detailsImage")
                 .alt = item.dataset.type;
-
-            document.getElementById("detailsType")
-                .textContent = item.dataset.type;
-
+                
             document.getElementById("detailsCategory")
                 .textContent = item.dataset.categoryName;
 
@@ -1152,6 +1155,9 @@
         window.addEventListener("resize", closeItemDetails);
 
         window.addEventListener("scroll", closeItemDetails);
+
+        document.querySelector(".wardrobe-grid")
+            .addEventListener("scroll", closeItemDetails);
 
 
         // EDIT CLOTHING DETAILS
@@ -1367,6 +1373,75 @@
             }
 
         });
+
+        // PRETTY "PLEASE SELECT" MESSAGES
+
+        function fieldMessage(field) {
+
+            const label = document.querySelector('label[for="' + field.id + '"]');
+            const name = label ? label.textContent.trim().toLowerCase() : "option";
+
+            if (field.type === "file") return "Please upload a picture";
+            if (field.tagName === "SELECT") return "Please choose a " + name;
+
+            return field.validationMessage;
+        }
+        function errorSpot(field) {
+            return field.closest(".category-section") || field.closest(".dm-select") || field;
+        }
+
+        // show our message instead of the browser bubble
+        document.addEventListener("invalid", function(event) {
+
+            event.preventDefault();
+
+            const field = event.target;
+            const spot = errorSpot(field);
+
+            spot.classList.add("field-error");
+
+            let message = spot.nextElementSibling;
+
+            if (!message || !message.classList.contains("error-message")) {
+                message = document.createElement("small");
+                message.className = "error-message";
+                spot.after(message);
+            }
+
+            message.textContent = fieldMessage(field);
+
+        }, true);
+
+        // remove the message once the field is filled in
+        function clearFieldError(event) {
+
+            const field = event.target;
+
+            if (!field.validity || !field.validity.valid) return;
+
+            const spot = errorSpot(field);
+            spot.classList.remove("field-error");
+
+            const message = spot.nextElementSibling;
+
+            if (message && message.classList.contains("error-message")) {
+                message.remove();
+            }
+        }
+
+        document.addEventListener("change", clearFieldError, true);
+        document.addEventListener("input", clearFieldError, true);
+
+        // clear all messages when a form is reset 
+        document.addEventListener("reset", function(event) {
+
+            event.target.querySelectorAll(".error-message")
+                .forEach(m => m.remove());
+
+            event.target.querySelectorAll(".field-error")
+                .forEach(f => f.classList.remove("field-error"));
+
+        }, true);
 
     </script>
 
