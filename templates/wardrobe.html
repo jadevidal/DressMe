@@ -398,7 +398,9 @@
         <h2 id="detailsTitle">Clothing Item</h2>
 
         <img id="detailsImage"
-             
+             class="details-image"
+             src=""
+             alt="Clothing item">
 
         <div class="item-details-info">
 
@@ -870,6 +872,149 @@ document.addEventListener("keydown", function(event) {
 window.addEventListener("resize", closeItemDetails);
 window.addEventListener("scroll", closeItemDetails);
 
+// EDIT CLOTHING DETAILS
+
+function editItemDetails() {
+
+    if (!activeClothingItem) return;
+
+    const item = activeClothingItem;
+
+    document.getElementById("editItemForm").reset();
+
+    document.getElementById("editCategory").innerHTML =
+        document.getElementById("categorySelect").innerHTML;
+
+    document.getElementById("editType").value =
+        item.dataset.type;
+
+    document.getElementById("editCategory").value =
+        item.dataset.category;
+
+    document.getElementById("editSeason").value =
+        item.dataset.season;
+
+    document.getElementById("editColor").value =
+        item.dataset.color || "#000000";
+
+    document.getElementById("editDescription").value =
+        item.dataset.description || "";
+
+    document.querySelector(".item-details-info")
+        .style.display = "none";
+
+    document.getElementById("detailsActions")
+        .style.display = "none";
+
+    document.getElementById("editItemForm")
+        .style.display = "flex";
+
+    const popup = document.getElementById("itemDetailsModal");
+
+    popup.style.top = Math.max(
+        10,
+        Math.min(
+            popup.offsetTop,
+            window.innerHeight - popup.offsetHeight - 10
+        )
+    ) + "px";
+}
+
+
+function cancelItemEdit() {
+
+    document.getElementById("editItemForm").reset();
+
+    document.getElementById("editItemForm")
+        .style.display = "none";
+
+    document.querySelector(".item-details-info")
+        .style.display = "";
+
+    document.getElementById("detailsActions")
+        .style.display = "flex";
+
+}
+
+
+async function saveItemChanges(event) {
+
+    event.preventDefault();
+
+    if (!activeClothingItem) return;
+
+    const item = activeClothingItem;
+
+    const form = document.getElementById("editItemForm");
+
+    const formData = new FormData(form);
+
+    const saveButton = form.querySelector(
+        'button[type="submit"]'
+    );
+
+    saveButton.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/edit_item/" + item.dataset.itemId,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            alert(data.error || "Unable to save changes.");
+            return;
+
+        }
+
+        const selectedSlots = Object.keys(selectedOutfit)
+            .filter(slotId =>
+                selectedOutfit[slotId] === item.dataset.itemId
+            );
+
+        selectedSlots.forEach(removeOutfitItem);
+
+        item.dataset.type = data.item_name;
+        item.dataset.category = data.category_id;
+        item.dataset.categoryName = data.category_name;
+        item.dataset.season = data.season;
+        item.dataset.color = data.color;
+        item.dataset.description = data.description;
+        item.dataset.image = data.image;
+
+        item.querySelector("img").src = data.image;
+        item.querySelector("img").alt = data.item_name;
+
+        if (selectedSlots.length > 0) {
+            selectClothing(item);
+        }
+
+        filterClothing();
+
+        cancelItemEdit();
+
+        if (activeClothingItem === item) {
+            openItemDetails(item);
+        }
+
+    } catch (error) {
+
+        alert("Unable to update clothing item.");
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+
+}
     </script>
 
 </body>

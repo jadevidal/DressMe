@@ -391,8 +391,152 @@ def add_item():
         db.close()
 
     return redirect(url_for("wardrobe"))
+# EDIT CLOTHING ITEMm
+@app.route("/edit_item/<int:item_id>", methods=["POST"])
+def edit_item(item_id):
 
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
 
+    user_id = session["user_id"]
+
+    item_name = request.form.get("item_name")
+    category_id = request.form.get("category_id")
+    season = request.form.get("season")
+    color = request.form.get("color")
+    description = request.form.get("item_description", "")
+    image = request.files.get("image")
+
+    clothing_types = [
+        "Shirt", "Blouse", "Sweatshirt", "Sweater",
+        "Jacket", "Tank Top", "Pants", "Shorts",
+        "Skirt", "Shoes", "Necklace", "Bracelet", "Hat"
+    ]
+
+    if item_name not in clothing_types or not category_id:
+        return jsonify({"error": "Invalid type or category"}), 400
+
+    db = None
+    cursor = None
+    new_file_path = None
+
+    try:
+
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT image_path
+            FROM clothing_items
+            WHERE item_id = %s AND user_id = %s
+        """, (item_id, user_id))
+
+        item = cursor.fetchone()
+
+        if not item:
+            return jsonify({"error": "Item not found"}), 404
+
+        cursor.execute("""
+            SELECT category_id, category_name
+            FROM categories
+            WHERE category_id = %s AND user_id = %s
+        """, (category_id, user_id))
+
+        category = cursor.fetchone()
+
+        if not category:
+            return jsonify({"error": "Invalid category"}), 400
+
+        image_path = item["image_path"]
+
+        if image and image.filename:
+
+            filename = uuid4().hex + ".png"
+
+            new_file_path = os.path.join(
+                UPLOAD_FOLDER, filename
+            )
+
+            try:
+
+                with Image.open(image.stream) as uploaded_image:
+
+                    if uploaded_image.format not in (
+                        "JPEG", "PNG", "WEBP"
+                    ):
+                        raise ValueError("Invalid image")
+
+                    uploaded_image.thumbnail((1600, 1600))
+
+                    uploaded_image.convert("RGBA").save(
+                        new_file_path, "PNG"
+                    )
+
+            except Exception:
+
+                if os.path.exists(new_file_path):
+                    os.remove(new_file_path)
+
+                return jsonify({
+                    "error": "Please upload a valid image"
+                }), 400
+
+            image_path = "uploads/" + filename
+
+        cursor.execute("""
+            UPDATE clothing_items
+            SET item_name = %s,
+                category_id = %s,
+                season = %s,
+                color = %s,
+                item_description = %s,
+                image_path = %s
+            WHERE item_id = %s AND user_id = %s
+        """, (
+            item_name,
+            category_id,
+            season,
+            color,
+            description,
+            image_path,
+            item_id,
+            user_id
+        ))
+
+        db.commit()
+
+        return jsonify({
+            "success": True,
+            "item_name": item_name,
+            "category_id": category_id,
+            "category_name": category["category_name"],
+            "season": season,
+            "color": color,
+            "description": description,
+            "image": url_for("static", filename=image_path)
+        })
+
+    except mysql.connector.Error as error:
+
+        if db is not None:
+            db.rollback()
+
+        if new_file_path and os.path.exists(new_file_path):
+            os.remove(new_file_path)
+
+        print("Edit item error:", error)
+
+        return jsonify({
+            "error": "Unable to update clothing item"
+        }), 500
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
 # LOGOUT
 @app.route("/logout")
 def logout():
