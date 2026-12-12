@@ -1008,17 +1008,60 @@ def remove_favorite(favorite_id):
 
     try:
 
+        # Find the outfit belonging to this user
+        cursor.execute("""
+            select o.outfit_id
+            from favorites f
+            join outfits o on f.outfit_id = o.outfit_id
+            where f.favorite_id = %s
+            and f.user_id = %s
+            and o.user_id = %s
+            for update
+        """, (favorite_id, user_id, user_id))
+
+        outfit = cursor.fetchone()
+
+        if not outfit:
+            return "Favorite not found.", 404
+
+        outfit_id = outfit[0]
+
+        # Remove the favorite
         cursor.execute("""
             delete from favorites
             where favorite_id = %s
             and user_id = %s
         """, (favorite_id, user_id))
 
+        # Check if another favorite references the outfit
+        cursor.execute("""
+            select favorite_id
+            from favorites
+            where outfit_id = %s
+            limit 1
+        """, (outfit_id,))
+
+        if not cursor.fetchone():
+
+            # Remove clothing relationships
+            cursor.execute("""
+                delete from outfit_items
+                where outfit_id = %s
+            """, (outfit_id,))
+
+            # Remove the saved outfit
+            cursor.execute("""
+                delete from outfits
+                where outfit_id = %s
+                and user_id = %s
+            """, (outfit_id, user_id))
+
         db.commit()
 
-    except mysql.connector.Error:
+    except mysql.connector.Error as error:
 
         db.rollback()
+        print("Remove favorite error:", error)
         return "Unable to remove favorite.", 500
 
     finally:
