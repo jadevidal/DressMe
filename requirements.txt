@@ -5,3 +5,4 @@ python-dotenv
 Werkzeug
 certifi
 gunicorn
+cloudinary
