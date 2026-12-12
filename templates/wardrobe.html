@@ -1034,6 +1034,101 @@
 
         }
 
+        // SAVE OUTFIT TO FAVORITES
+
+        document.getElementById("saveOutfitButton")
+            .addEventListener("click", function() {
+
+                const slots = {};
+
+                Object.entries(selectedOutfit).forEach(function([slotId, itemId]) {
+
+                    const item = Array.from(
+                        document.querySelectorAll(".wardrobe-item")
+                    ).find(item => item.dataset.itemId === itemId);
+
+                    if (item) {
+
+                        slots[slotId] = {
+                            itemId: item.dataset.itemId,
+                            type: item.dataset.type,
+                            category: item.dataset.categoryName,
+                            season: item.dataset.season,
+                            color: item.dataset.color,
+                            description: item.dataset.description,
+                            image: item.dataset.image
+                        };
+
+                    }
+
+                });
+
+                if (Object.keys(slots).length === 0) {
+
+                    alert("Add clothing to your outfit first.");
+
+                    return;
+
+                }
+
+                const storageKey = "dressmeFavorites:{{ session['user_id'] }}";
+
+                try {
+
+                    const favorites = JSON.parse(
+                        localStorage.getItem(storageKey) || "[]"
+                    );
+
+                    // Check if the outfit has already been saved
+
+                    const signature = outfit => JSON.stringify(
+                        Object.entries(outfit.slots)
+                            .map(([slot, item]) => [slot, item.itemId])
+                            .sort()
+                    );
+
+                    if (favorites.some(outfit =>
+                        signature(outfit) === signature({slots}))) {
+
+                        alert("This outfit is already in your favorites.");
+
+                        return;
+
+                    }
+
+                    const name = prompt(
+                        "Give your outfit a name:",
+                        "Outfit " + (favorites.length + 1)
+                    );
+
+                    if (name === null) return;
+
+                    favorites.push({
+
+                        id: crypto.randomUUID
+                            ? crypto.randomUUID()
+                            : Date.now().toString(),
+
+                        name: name.trim() || "Untitled Outfit",
+
+                        slots: slots
+
+                    });
+
+                    localStorage.setItem(
+                        storageKey,
+                        JSON.stringify(favorites)
+                    );
+
+                    alert("Outfit added to favorites!");
+
+                } catch (error) {
+
+                    alert("Unable to save outfit.");
+
+                }
+
+            });
 
         // CLOTHING ITEM DETAILS
 
