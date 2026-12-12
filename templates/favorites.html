@@ -5,28 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DressMe Favorites</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
 
     <style>
-        /* Favorites Page */
+
+        .favorites-section {
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
 
         .favorites-section .favorites-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
             gap: 20px;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            align-items: start;
         }
 
         .favorites-section .favorite-item {
-            background: white;
-            border: 1px solid #e8e0e4;
+            background: #ffe4f0;
+            border: 1px solid #e6a1bc;
             border-radius: 12px;
             padding: 16px;
             text-align: center;
             cursor: pointer;
+            min-width: 0;
+            width: 100%;
+            height: auto;
+            box-sizing: border-box;
+            transition: 0.25s ease;
         }
 
         .favorites-section .favorite-item:hover {
-            box-shadow: 0 4px 14px #00000012;
+            box-shadow: 0 0 15px #e68bae;
+            transform: translateY(-3px);
         }
 
         .favorites-section .favorite-item:focus-visible {
@@ -37,14 +53,12 @@
             margin-bottom: 20px;
         }
 
-        /* Outfit Grid */
-
         .favorite-outfit-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
             padding: 10px;
-            background: #faf5f7;
+            background: #f9cfe1;
             border-radius: 10px;
         }
 
@@ -54,8 +68,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: white;
-            border: 1px solid #eee5ea;
+            background: #fff0f7;
+            border: 1px solid #e8b3ca;
             border-radius: 6px;
             overflow: hidden;
         }
@@ -68,22 +82,31 @@
 
         .favorite-slot span {
             font-size: 0.7rem;
-            color: #888;
+            color: #c68ba5;
             text-align: center;
         }
 
-        /* Outfit Details Popup */
+        .favorite-item h3 {
+            color: #c65b87;
+            margin-top: 12px;
+        }
+
+        .favorite-item p {
+            color: #a74c72;
+            font-size: 13px;
+        }
 
         #favoriteDetailsModal {
             width: min(460px, 90vw);
             max-height: 85vh;
             overflow: auto;
             box-sizing: border-box;
-            border: 1px solid #e8e0e4;
+            border: 1px solid #e68bae;
             border-radius: 16px;
             padding: 24px;
-            background: white;
-            color: #333;
+            background: #fff0f7;
+            color: #a74c72;
+            box-shadow: 0 0 25px #e68bae;
         }
 
         #favoriteDetailsModal::backdrop {
@@ -94,7 +117,7 @@
             float: right;
             border: 0;
             background: transparent;
-            color: #555;
+            color: #c65b87;
             font-size: 24px;
             cursor: pointer;
         }
@@ -113,482 +136,530 @@
 
         #favoriteDetailsModal .outline-button {
             margin-top: 16px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .favorites-section .favorites-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .favorites-section .favorites-grid {
+                grid-template-columns: 1fr !important;
+            }
         }
 
     </style>
+
 </head>
 
 <body>
 
-    <!-- Navigation -->
-    <nav class="wardrobe-nav">
+<div class="fashion-background" aria-hidden="true">
+    <span>👗</span>
+    <span>👜</span>
+    <span>👠</span>
+    <span>👚</span>
+    <span>🎀</span>
+    <span>🕶️</span>
+    <span>👖</span>
+    <span>👢</span>
+    <span>✨</span>
+    <span>👛</span>
+    <span>🧥</span>
+    <span>✨</span>
+</div>
 
-        <div class="nav-logo">
-            <img src="{{ url_for('static', filename='images/Dressme.png') }}"
-                 alt="DressMe Logo">
+<nav class="wardrobe-nav">
+
+    <div class="nav-logo">
+        <img src="{{ url_for('static', filename='images/Dressme.png') }}"
+             alt="DressMe Logo">
+    </div>
+
+    <div class="nav-links">
+        <li><a href="/logout">Logout</a></li>
+    </div>
+
+</nav>
+
+<main class="wardrobe-page">
+
+    <header class="wardrobe-header">
+
+        <div>
+            <h1>My Favorites</h1>
+            <p>View and manage your favorite outfits!</p>
         </div>
 
-        <div class="nav-links">
-            <li><a href="/">Logout</a></li>
-        </div>
+    </header>
 
-    </nav>
+    <a href="{{ url_for('wardrobe') }}" class="back-link">
+        &larr; Back to Wardrobe
+    </a>
 
-    <main class="wardrobe-page">
+    <section class="dashboard-card favorites-section">
 
-        <!-- Page Heading -->
-        <header class="wardrobe-header">
-
+        <div class="section-heading">
             <div>
-                <h1>My Favorites</h1>
-                <p>View and manage your favorite outfits!</p>
+                <h2>Favorite Outfits</h2>
+                <p>All your favorite looks in one place.</p>
             </div>
+        </div>
 
-        </header>
+        <div class="wardrobe-filters">
 
-        <a href="{{ url_for('wardrobe') }}" class="back-link">
-            &larr; Back to Wardrobe
-        </a>
+            <input type="search"
+                   id="favoriteSearch"
+                   aria-label="Search outfits"
+                   placeholder="Search your favorite outfits..."
+                   oninput="filterFavorites()">
 
-        <!-- Favorites Section -->
-        <section class="dashboard-card favorites-section">
+            <select id="favoriteCategory"
+                    aria-label="Category"
+                    onchange="filterFavorites()">
 
-            <div class="section-heading">
-                <div>
-                    <h2>Favorite Outfits</h2>
-                    <p>All your favorite looks in one place.</p>
-                </div>
-            </div>
+                <option value="">All Categories</option>
 
-            <!-- Search and Filters -->
-            <div class="wardrobe-filters">
+            </select>
 
-                <input type="search"
-                       id="favoriteSearch"
-                       aria-label="Search outfits"
-                       placeholder="Search by category or season..."
-                       oninput="filterFavorites()">
+            <select id="favoriteSeason"
+                    aria-label="Season"
+                    onchange="filterFavorites()">
 
-                <select id="favoriteCategory"
-                        aria-label="Category"
-                        onchange="filterFavorites()">
+                <option value="">All Seasons</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+                <option value="Fall">Fall</option>
+                <option value="Winter">Winter</option>
+                <option value="All Seasons">Year-Round Outfits</option>
 
-                    <option value="">All Categories</option>
-
-                </select>
-
-                <select id="favoriteSeason"
-                        aria-label="Season"
-                        onchange="filterFavorites()">
-
-                    <option value="">All Seasons</option>
-                    <option>Spring</option>
-                    <option>Summer</option>
-                    <option>Fall</option>
-                    <option>Winter</option>
-
-                </select>
-
-            </div>
-
-            <!-- Saved Outfit Grid -->
-            <div class="favorites-grid" id="favoritesGrid"></div>
-
-            <p class="empty-wardrobe"
-               id="favoritesMessage"
-               role="status"
-               hidden>
-            </p>
-
-        </section>
-
-    </main>
-
-    <!-- Outfit Details Popup -->
-    <dialog id="favoriteDetailsModal"
-            aria-labelledby="favoriteDetailsTitle">
-
-        <button type="button"
-                class="favorite-close"
-                aria-label="Close outfit details"
-                onclick="closeFavoriteDetails()">
-            &times;
-        </button>
-
-        <h2 id="favoriteDetailsTitle">Outfit Details</h2>
-
-        <div id="favoriteDetailsGrid"></div>
-
-        <div class="favorite-details-info">
-
-            <p>
-                <strong>Category:</strong>
-                <span id="favoriteDetailsCategory"></span>
-            </p>
-
-            <p>
-                <strong>Season:</strong>
-                <span id="favoriteDetailsSeason"></span>
-            </p>
-
-            <p>
-                <strong>Clothing:</strong>
-                <span id="favoriteDetailsClothing"></span>
-            </p>
-
-            <p>
-                <strong>Description:</strong>
-                <span id="favoriteDetailsDescription"></span>
-            </p>
+            </select>
 
         </div>
 
-        <button type="button"
+        <div class="favorites-grid" id="favoritesGrid"></div>
+
+        <p class="empty-wardrobe"
+           id="favoritesMessage"
+           role="status"
+           hidden>
+        </p>
+
+    </section>
+
+</main>
+
+<dialog id="favoriteDetailsModal"
+        aria-labelledby="favoriteDetailsTitle">
+
+    <button type="button"
+            class="favorite-close"
+            aria-label="Close outfit details"
+            onclick="closeFavoriteDetails()">
+
+        &times;
+
+    </button>
+
+    <h2 id="favoriteDetailsTitle">Outfit Details</h2>
+
+    <div id="favoriteDetailsGrid"></div>
+
+    <div class="favorite-details-info">
+
+        <p>
+            <strong>Category:</strong>
+            <span id="favoriteDetailsCategory"></span>
+        </p>
+
+        <p>
+            <strong>Season:</strong>
+            <span id="favoriteDetailsSeason"></span>
+        </p>
+
+        <p>
+            <strong>Clothing:</strong>
+            <span id="favoriteDetailsClothing"></span>
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            <span id="favoriteDetailsDescription"></span>
+        </p>
+
+    </div>
+
+    <form id="removeFavoriteForm" method="POST">
+
+        <button type="submit"
                 class="outline-button"
-                onclick="removeFavorite()">
+                onclick="return confirm('Remove this outfit from Favorites?')">
 
             &hearts; Remove from Favorites
 
         </button>
 
-    </dialog>
+    </form>
 
-    <script>
+</dialog>
 
-        // Load favorites for the current user
+<script>
 
-        const storageKey = "dressmeFavorites:{{ session['user_id'] }}";
+    //  saved outfits from TiDB - Flask
 
-        const slotLabels = {
-            "necklace-slot": "Necklace",
-            "top-slot": "Top",
-            "hat-slot": "Hat",
-            "jacket-slot": "Jacket",
-            "bottom-slot": "Bottoms",
-            "bracelet-slot": "Bracelet",
-            "extra-left-slot": "Extra Item",
-            "shoes-slot": "Shoes",
-            "extra-right-slot": "Extra Item"
-        };
+    const favorites = {{ favorite_outfits | tojson }};
 
-        let favorites = [];
-        let activeFavorite = null;
-        let storageError = false;
+    const staticBase = {{ url_for('static', filename='') | tojson }};
 
-        try {
+    const removeFavoriteBase =
+        {{ url_for('remove_favorite', favorite_id=0) | tojson }};
 
-            favorites = JSON.parse(
-                localStorage.getItem(storageKey) || "[]"
-            );
+    const slotLabels = {
+        "necklace-slot": "Necklace",
+        "top-slot": "Top",
+        "hat-slot": "Hat",
+        "jacket-slot": "Jacket",
+        "bottom-slot": "Bottoms",
+        "bracelet-slot": "Bracelet",
+        "extra-left-slot": "Extra Item",
+        "shoes-slot": "Shoes",
+        "extra-right-slot": "Extra Item"
+    };
 
-            if (!Array.isArray(favorites)) {
-                throw new Error("Invalid favorites");
-            }
 
-        } catch (error) {
 
-            favorites = [];
-            storageError = true;
+    function getSlotForType(type) {
 
+        type = (type || "").toLowerCase().trim();
+
+        if ([
+            "shirt", "blouse", "sweatshirt",
+            "sweater", "tank top"
+        ].includes(type)) {
+            return "top-slot";
         }
 
-
-        // Get categories, seasons, and other outfit information
-
-        function outfitValues(outfit, field) {
-
-            return [...new Set(
-                Object.values(outfit.slots)
-                    .map(item => item[field])
-                    .filter(Boolean)
-            )];
-
+        if (["pants", "shorts", "skirt"].includes(type)) {
+            return "bottom-slot";
         }
 
-
-        // Create the 3 by 3 outfit grid
-
-        function createOutfitGrid(outfit) {
-
-            const grid = document.createElement("div");
-
-            grid.className = "favorite-outfit-grid";
-
-            Object.entries(slotLabels).forEach(function([slotId, label]) {
-
-                const slot = document.createElement("div");
-
-                slot.className = "favorite-slot";
-
-                const item = outfit.slots[slotId];
-
-                if (item) {
-
-                    const image = document.createElement("img");
-
-                    image.src = item.image;
-                    image.alt = item.type;
-
-                    slot.appendChild(image);
-
-                } else {
-
-                    const placeholder = document.createElement("span");
-
-                    placeholder.textContent = label;
-
-                    slot.appendChild(placeholder);
-
-                }
-
-                grid.appendChild(slot);
-
-            });
-
-            return grid;
-
+        if (type === "shoes") {
+            return "shoes-slot";
         }
 
-
-        // Populate the category dropdown
-
-        function updateCategories() {
-
-            const select = document.getElementById("favoriteCategory");
-
-            const previous = select.value;
-
-            const categories = [...new Set(
-                favorites.flatMap(outfit =>
-                    outfitValues(outfit, "category")
-                )
-            )].sort();
-
-            select.replaceChildren(new Option("All Categories", ""));
-
-            categories.forEach(category =>
-                select.add(new Option(category, category))
-            );
-
-            if (categories.includes(previous)) {
-                select.value = previous;
-            }
-
+        if (type === "jacket") {
+            return "jacket-slot";
         }
 
-
-        // Search and filter favorite outfits
-
-        function filterFavorites() {
-
-            const search = document
-                .getElementById("favoriteSearch")
-                .value.toLowerCase().trim();
-
-            const category = document
-                .getElementById("favoriteCategory")
-                .value;
-
-            const season = document
-                .getElementById("favoriteSeason")
-                .value;
-
-            const grid = document
-                .getElementById("favoritesGrid");
-
-            const message = document
-                .getElementById("favoritesMessage");
-
-            grid.replaceChildren();
-
-            favorites.forEach(function(outfit) {
-
-                const categories = outfitValues(outfit, "category");
-                const seasons = outfitValues(outfit, "season");
-
-                const text = [
-                    outfit.name,
-                    ...categories,
-                    ...seasons
-                ].join(" ").toLowerCase();
-
-                if (!text.includes(search) ||
-                    (category && !categories.includes(category)) ||
-                    (season && !seasons.includes(season))) {
-
-                    return;
-
-                }
-
-                const card = document.createElement("div");
-
-                card.className = "favorite-item";
-                card.tabIndex = 0;
-
-                card.setAttribute("role", "button");
-                card.setAttribute("aria-label", "View " + outfit.name);
-
-                const title = document.createElement("h3");
-
-                title.textContent = outfit.name;
-
-                const details = document.createElement("p");
-
-                details.textContent =
-                    [...categories, ...seasons].join(" · ") ||
-                    "No category or season";
-
-                card.append(
-                    createOutfitGrid(outfit),
-                    title,
-                    details
-                );
-
-                card.onclick = () => openFavoriteDetails(outfit);
-
-                card.onkeydown = function(event) {
-
-                    if (event.key === "Enter" || event.key === " ") {
-
-                        event.preventDefault();
-
-                        openFavoriteDetails(outfit);
-
-                    }
-
-                };
-
-                grid.appendChild(card);
-
-            });
-
-            message.hidden = grid.childElementCount > 0;
-
-            message.style.display =
-                message.hidden ? "none" : "block";
-
-            message.textContent = storageError
-                ? "Unable to load saved outfits."
-                : favorites.length === 0
-                ? "No favorite outfits yet. Save an outfit from your wardrobe!"
-                : "No matching outfits found.";
-
+        if (type === "necklace") {
+            return "necklace-slot";
         }
 
-
-        // Display outfit details
-
-        function openFavoriteDetails(outfit) {
-
-            activeFavorite = outfit;
-
-            document.getElementById("favoriteDetailsTitle")
-                .textContent = outfit.name;
-
-            document.getElementById("favoriteDetailsGrid")
-                .replaceChildren(createOutfitGrid(outfit));
-
-            document.getElementById("favoriteDetailsCategory")
-                .textContent =
-                    outfitValues(outfit, "category").join(", ") ||
-                    "Not specified";
-
-            document.getElementById("favoriteDetailsSeason")
-                .textContent =
-                    outfitValues(outfit, "season").join(", ") ||
-                    "Not specified";
-
-            document.getElementById("favoriteDetailsClothing")
-                .textContent =
-                    Object.values(outfit.slots)
-                        .map(item => item.type)
-                        .join(", ");
-
-            document.getElementById("favoriteDetailsDescription")
-                .textContent =
-                    outfitValues(outfit, "description").join("; ") ||
-                    "No description added.";
-
-            document.getElementById("favoriteDetailsModal")
-                .showModal();
-
+        if (type === "bracelet") {
+            return "bracelet-slot";
         }
 
-
-        // Close outfit details
-
-        function closeFavoriteDetails() {
-
-            document.getElementById("favoriteDetailsModal")
-                .close();
-
+        if (type === "hat") {
+            return "hat-slot";
         }
 
+        return null;
 
-        // Remove an outfit from favorites
-
-        function removeFavorite() {
-
-            if (!activeFavorite) return;
-
-            const updated = favorites.filter(outfit =>
-                outfit.id !== activeFavorite.id
-            );
-
-            try {
-
-                localStorage.setItem(
-                    storageKey,
-                    JSON.stringify(updated)
-                );
-
-                favorites = updated;
-
-                closeFavoriteDetails();
-
-                updateCategories();
-
-                filterFavorites();
-
-            } catch (error) {
-
-                alert("Unable to remove this outfit.");
-
-            }
-
-        }
+    }
 
 
-        // Close the popup when clicking outside
+    // Assign clothing items to outfit slots
 
-        const modal = document.getElementById("favoriteDetailsModal");
+    function assignOutfitSlots(outfit) {
 
-        modal.addEventListener("close", () => activeFavorite = null);
+        const slots = {};
+        const extraItems = [];
 
-        modal.addEventListener("click", function(event) {
+        (outfit.items || []).forEach(item => {
 
-            if (event.target !== modal) return;
+            const slotId = getSlotForType(item.item_name);
 
-            const bounds = modal.getBoundingClientRect();
+            if (slotId && !slots[slotId]) {
 
-            if (event.clientX < bounds.left ||
-                event.clientX > bounds.right ||
-                event.clientY < bounds.top ||
-                event.clientY > bounds.bottom) {
+                slots[slotId] = item;
 
-                closeFavoriteDetails();
+            } else {
+
+                extraItems.push(item);
 
             }
 
         });
 
+        extraItems.forEach(item => {
 
-        // Display saved outfits when the page loads
+            const availableSlot = [
+                "extra-left-slot",
+                "extra-right-slot",
+                ...Object.keys(slotLabels)
+            ].find(slotId => !slots[slotId]);
 
-        updateCategories();
-        filterFavorites();
+            if (availableSlot) {
+                slots[availableSlot] = item;
+            }
 
-    </script>
+        });
+
+        return slots;
+
+    }
+
+
+    // the 3 by 3 outfit grid
+
+    function createOutfitGrid(outfit) {
+
+        const grid = document.createElement("div");
+
+        grid.className = "favorite-outfit-grid";
+
+        const slots = assignOutfitSlots(outfit);
+
+        Object.entries(slotLabels).forEach(([slotId, label]) => {
+
+            const slot = document.createElement("div");
+
+            slot.className = "favorite-slot";
+
+            const item = slots[slotId];
+
+            if (item) {
+
+                const image = document.createElement("img");
+
+                image.src = staticBase + item.image_path;
+                image.alt = item.item_name;
+
+                slot.appendChild(image);
+
+            } 
+
+            grid.appendChild(slot);
+
+        });
+
+        return grid;
+
+    }
+
+
+
+    function updateCategories() {
+
+        const select = document.getElementById("favoriteCategory");
+
+        const categories = [...new Set(
+            favorites
+                .map(outfit => outfit.category_name)
+                .filter(Boolean)
+        )].sort();
+
+        select.replaceChildren(
+            new Option("All Categories", "")
+        );
+
+        categories.forEach(category => {
+
+            select.add(new Option(category, category));
+
+        });
+
+    }
+
+
+    // Search and filter saved outfits
+
+    function filterFavorites() {
+
+        const search = document
+            .getElementById("favoriteSearch")
+            .value.toLowerCase().trim();
+
+        const category = document
+            .getElementById("favoriteCategory")
+            .value;
+
+        const season = document
+            .getElementById("favoriteSeason")
+            .value;
+
+        const grid = document.getElementById("favoritesGrid");
+
+        const message = document.getElementById("favoritesMessage");
+
+        grid.replaceChildren();
+
+        favorites.forEach((outfit, index) => {
+
+            const outfitName = "Outfit " + (index + 1);
+
+            const searchText = [
+                outfitName,
+                outfit.category_name,
+                outfit.season,
+                outfit.outfit_description,
+                ...(outfit.items || []).map(item => item.item_name)
+            ].join(" ").toLowerCase();
+
+            if (!searchText.includes(search)) {
+                return;
+            }
+
+            if (category && outfit.category_name !== category) {
+                return;
+            }
+
+            if (season && outfit.season !== season) {
+                return;
+            }
+
+            const card = document.createElement("div");
+
+            card.className = "favorite-item";
+            card.tabIndex = 0;
+
+            card.setAttribute("role", "button");
+
+            card.setAttribute(
+                "aria-label",
+                "View " + outfitName
+            );
+
+            const title = document.createElement("h3");
+
+            title.textContent = outfitName;
+
+            const details = document.createElement("p");
+
+            details.textContent = [
+                outfit.category_name,
+                outfit.season
+            ].filter(Boolean).join(" · ");
+
+            card.append(
+                createOutfitGrid(outfit),
+                title,
+                details
+            );
+
+            card.onclick = () => {
+
+                openFavoriteDetails(outfit, outfitName);
+
+            };
+
+            card.onkeydown = event => {
+
+                if (event.key === "Enter" || event.key === " ") {
+
+                    event.preventDefault();
+
+                    openFavoriteDetails(outfit, outfitName);
+
+                }
+
+            };
+
+            grid.appendChild(card);
+
+        });
+
+        message.hidden = grid.childElementCount > 0;
+
+        message.style.display =
+            message.hidden ? "none" : "block";
+
+        message.textContent = favorites.length === 0
+            ? "No favorite outfits yet. Save an outfit from your wardrobe!"
+            : "No matching outfits found.";
+
+    }
+
+
+    // Display outfit details
+
+    function openFavoriteDetails(outfit, outfitName) {
+
+        document.getElementById("favoriteDetailsTitle")
+            .textContent = outfitName;
+
+        document.getElementById("favoriteDetailsGrid")
+            .replaceChildren(createOutfitGrid(outfit));
+
+        document.getElementById("favoriteDetailsCategory")
+            .textContent =
+                outfit.category_name || "Not specified";
+
+        document.getElementById("favoriteDetailsSeason")
+            .textContent =
+                outfit.season || "Not specified";
+
+        document.getElementById("favoriteDetailsClothing")
+            .textContent =
+                (outfit.items || [])
+                    .map(item => item.item_name)
+                    .join(", ");
+
+        document.getElementById("favoriteDetailsDescription")
+            .textContent =
+                outfit.outfit_description || "No description added.";
+
+        document.getElementById("removeFavoriteForm")
+            .action = removeFavoriteBase.replace(
+                /0$/,
+                String(outfit.favorite_id)
+            );
+
+        document.getElementById("favoriteDetailsModal")
+            .showModal();
+
+    }
+
+
+    function closeFavoriteDetails() {
+
+        document.getElementById("favoriteDetailsModal")
+            .close();
+
+    }
+
+
+    // close popup when clicking outside
+
+    const modal = document.getElementById("favoriteDetailsModal");
+
+    modal.addEventListener("click", function(event) {
+
+        if (event.target !== modal) return;
+
+        const bounds = modal.getBoundingClientRect();
+
+        if (event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom) {
+
+            closeFavoriteDetails();
+
+        }
+
+    });
+
+
+    // show saved outfits when page loads
+
+    updateCategories();
+    filterFavorites();
+
+</script>
 
 </body>
 </html>

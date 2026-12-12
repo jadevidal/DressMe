@@ -1,3 +1,5 @@
+import re
+from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 import mysql.connector
 import os
@@ -107,12 +109,71 @@ def register():
 
     if request.method == "POST":
 
-        first_name = request.form["first_name"]
-        last_name = request.form["last_name"]
-        birthdate = request.form["birthdate"]
-        username = request.form["username"]
-        email = request.form["email"]
-        password = request.form["password"]
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        birthdate = request.form.get("birthdate", "")
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        # Check that all fields are filled
+        if not all([first_name, last_name, birthdate,
+                    username, email, password]):
+            return render_template(
+                "register.html",
+                error="Please fill out all fields."
+            )
+
+        # Validate first name
+        if not first_name.replace(" ", "").replace("-", "").replace("'", "").isalpha():
+            return render_template(
+                "register.html",
+                error="Please enter a valid first name without numbers."
+            )
+
+        # Validate last name
+        if not last_name.replace(" ", "").replace("-", "").replace("'", "").isalpha():
+            return render_template(
+                "register.html",
+                error="Please enter a valid last name without numbers."
+            )
+
+        # Validate email
+        email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+
+        if not re.fullmatch(email_pattern, email):
+            return render_template(
+                "register.html",
+                error="Please enter a valid email address."
+            )
+
+        # Validate birthday and age
+        try:
+            birthday = date.fromisoformat(birthdate)
+            today = date.today()
+
+            if birthday > today:
+                return render_template(
+                    "register.html",
+                    error="Birthdate cannot be in the future."
+                )
+
+            age = today.year - birthday.year - (
+                (today.month, today.day) <
+                (birthday.month, birthday.day)
+            )
+
+            if age < 13:
+                return render_template(
+                    "register.html",
+                    error="You must be at least 13 years old to register."
+                )
+
+        except ValueError:
+            return render_template(
+                "register.html",
+                error="Please enter a valid birthdate."
+            )
 
         db = get_db_connection()
         cursor = db.cursor()
@@ -543,6 +604,327 @@ def edit_item(item_id):
 
         if db is not None:
             db.close()
+@app.route("/save_outfit", methods=["POST"])
+def save_outfit():
+
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    user_id = session["user_id"]
+    data = request.get_json(silent=True) or {}
+
+    description = data.get("outfit_description", "")
+    category_id = data.get("category_id")
+    season = data.get("season")
+    item_ids = data.get("item_ids", [])
+
+    if not isinstance(description, str):
+        return jsonify({"error": "Invalid description"}), 400
+
+    description = description.strip()
+
+    if len(description) > 255:
+        return jsonify({"error": "Description is too long"}), 400
+
+    if not isinstance(item_ids, list) or not item_ids:
+        return jsonify({"error": "Please select clothing items"}), 400
+
+    if not category_id or not season:
+        return jsonify({"error": "Please select a category and season"}), 400
+
+    if season not in ["Spring", "Summer", "Fall", "Winter", "All Seasons"]:
+        return jsonify({"error": "Invalid season"}), 400
+
+    try:
+        category_id = int(category_id)
+        item_ids = list(dict.fromkeys(int(item_id) for item_id in item_ids))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid selection"}), 400
+
+    db = None
+    cursor = None
+
+    try:
+
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        cursor.execute("""
+            select category_id
+            from categories
+            where category_id = %s and user_id = %s
+        """, (category_id, user_id))
+
+        if not cursor.fetchone():
+            return jsonify({"error": "Invalid category"}), 400
+
+        for item_id in item_ids:
+
+            cursor.execute("""
+                select item_id
+                from clothing_items
+                where item_id = %s and user_id = %s
+            """, (item_id, user_id))
+
+            if not cursor.fetchone():
+                return jsonify({"error": "Invalid clothing item"}), 400
+
+        cursor.execute("""
+            insert into outfits
+            (outfit_description, user_id, category_id, season)
+            values (%s, %s, %s, %s)
+        """, (description, user_id, category_id, season))
+
+        outfit_id = cursor.lastrowid
+
+        for item_id in item_ids:
+
+            cursor.execute("""
+                insert into outfit_items
+                (outfit_id, item_id)
+                values (%s, %s)
+            """, (outfit_id, item_id))
+
+        cursor.execute("""
+            insert into favorites
+            (user_id, outfit_id)
+            values (%s, %s)
+        """, (user_id, outfit_id))
+
+        db.commit()
+
+        return jsonify({
+            "success": True,
+            "outfit_id": outfit_id
+        })
+
+    except mysql.connector.Error as error:
+
+        if db is not None:
+            db.rollback()
+
+        print(error)
+
+        return jsonify({
+            "error": "Unable to save outfit"
+        }), 500
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
+@app.route("/edit_category/<int:category_id>", methods=["POST"])
+def edit_category(category_id):
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    user_id = session["user_id"]
+    category_name = request.form.get("category_name", "").strip()
+
+    if not category_name or len(category_name) > 50:
+        return jsonify({"error": "Enter a valid category name"}), 400
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        cursor.execute("""
+            select category_id
+            from categories
+            where category_id = %s and user_id = %s
+        """, (category_id, user_id))
+
+        if not cursor.fetchone():
+            return jsonify({"error": "Category not found"}), 404
+
+        cursor.execute("""
+            select category_id
+            from categories
+            where category_name = %s
+            and user_id = %s
+            and category_id != %s
+        """, (category_name, user_id, category_id))
+
+        if cursor.fetchone():
+            return jsonify({"error": "Category already exists"}), 400
+
+        cursor.execute("""
+            update categories
+            set category_name = %s
+            where category_id = %s and user_id = %s
+        """, (category_name, category_id, user_id))
+
+        db.commit()
+
+        return jsonify({
+            "success": True,
+            "category_id": category_id,
+            "category_name": category_name
+        })
+
+    except mysql.connector.Error as error:
+        if db is not None:
+            db.rollback()
+
+        print(error)
+        return jsonify({"error": "Unable to edit category"}), 500
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
+
+
+@app.route("/delete_category/<int:category_id>", methods=["POST"])
+def delete_category(category_id):
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    user_id = session["user_id"]
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        cursor.execute("""
+            select category_id
+            from categories
+            where category_id = %s and user_id = %s
+            for update
+        """, (category_id, user_id))
+
+        if not cursor.fetchone():
+            return jsonify({"error": "Category not found"}), 404
+
+        cursor.execute("""
+            select item_id
+            from clothing_items
+            where category_id = %s and user_id = %s
+            limit 1
+        """, (category_id, user_id))
+
+        if cursor.fetchone():
+            return jsonify({
+                "error": "Move clothing items to another category first"
+            }), 400
+
+        cursor.execute("""
+            select outfit_id
+            from outfits
+            where category_id = %s and user_id = %s
+            limit 1
+        """, (category_id, user_id))
+
+        if cursor.fetchone():
+            return jsonify({
+                "error": "This category is being used by a saved outfit"
+            }), 400
+
+        cursor.execute("""
+            delete from categories
+            where category_id = %s and user_id = %s
+        """, (category_id, user_id))
+
+        db.commit()
+
+        return jsonify({"success": True})
+
+    except mysql.connector.Error as error:
+        if db is not None:
+            db.rollback()
+
+        print(error)
+        return jsonify({"error": "Unable to delete category"}), 500
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
+# DELETE CLOTHING ITEM
+@app.route("/delete_item/<int:item_id>", methods=["POST"])
+def delete_item(item_id):
+
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    user_id = session["user_id"]
+
+    db = None
+    cursor = None
+
+    try:
+
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        # Check that the clothing item belongs to the user
+        cursor.execute("""
+            select item_id, image_path
+            from clothing_items
+            where item_id = %s and user_id = %s
+            for update
+        """, (item_id, user_id))
+
+        item = cursor.fetchone()
+
+        if not item:
+            return jsonify({
+                "error": "Clothing item not found"
+            }), 404
+
+        # Check if the item belongs to a saved outfit
+        cursor.execute("""
+            select outfit_id
+            from outfit_items
+            where item_id = %s
+            limit 1
+        """, (item_id,))
+
+        if cursor.fetchone():
+            return jsonify({
+                "error": "This clothing item is part of a saved outfit. Remove the saved outfit before deleting this item."
+            }), 409
+
+        # Delete clothing item from database
+        cursor.execute("""
+            delete from clothing_items
+            where item_id = %s and user_id = %s
+        """, (item_id, user_id))
+
+        db.commit()
+
+        return jsonify({"success": True})
+
+    except mysql.connector.Error as error:
+
+        if db is not None:
+            db.rollback()
+
+        print("Delete clothing item error:", error)
+
+        return jsonify({
+            "error": "Unable to delete clothing item"
+        }), 500
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
 # LOGOUT
 @app.route("/logout")
 def logout():
@@ -559,8 +941,91 @@ def favorites():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    return render_template('favorites.html')
+    user_id = session["user_id"]
+
+    db = get_db_connection()
+    cursor = db.cursor(dictionary=True)
+
+    try:
+
+        cursor.execute("""
+            select favorites.favorite_id,
+                   outfits.outfit_id,
+                   outfits.outfit_description,
+                   outfits.season,
+                   categories.category_name
+            from favorites
+            join outfits
+                on favorites.outfit_id = outfits.outfit_id
+                and favorites.user_id = outfits.user_id
+            join categories
+                on outfits.category_id = categories.category_id
+                and outfits.user_id = categories.user_id
+            where favorites.user_id = %s
+            order by favorites.favorite_id desc
+        """, (user_id,))
+
+        favorite_outfits = cursor.fetchall()
+
+        for outfit in favorite_outfits:
+
+            cursor.execute("""
+                select clothing_items.item_id,
+                       clothing_items.item_name,
+                       clothing_items.image_path
+                from outfit_items
+                join clothing_items
+                    on outfit_items.item_id = clothing_items.item_id
+                where outfit_items.outfit_id = %s
+                and clothing_items.user_id = %s
+                order by clothing_items.item_id
+            """, (outfit["outfit_id"], user_id))
+
+            outfit["items"] = cursor.fetchall()
+
+        return render_template(
+            "favorites.html",
+            favorite_outfits=favorite_outfits
+        )
+
+    finally:
+
+        cursor.close()
+        db.close()
 
 
+# REMOVE FAVORITE
+@app.route("/remove_favorite/<int:favorite_id>", methods=["POST"])
+def remove_favorite(favorite_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+
+    db = get_db_connection()
+    cursor = db.cursor()
+
+    try:
+
+        cursor.execute("""
+            delete from favorites
+            where favorite_id = %s
+            and user_id = %s
+        """, (favorite_id, user_id))
+
+        db.commit()
+
+    except mysql.connector.Error:
+
+        db.rollback()
+        return "Unable to remove favorite.", 500
+
+    finally:
+
+        cursor.close()
+        db.close()
+
+    return redirect(url_for("favorites"))
 if __name__ == "__main__":
     app.run(debug=True, port=5001,use_reloader=False)

@@ -6,6 +6,21 @@
 </head>
 
 <body>
+<!-- Dynamic background with emoji fits-->
+<div class="fashion-background" aria-hidden="true">
+    <span>👗</span>
+    <span>👜</span>
+    <span>👠</span>
+    <span>👚</span>
+    <span>🎀</span>
+    <span>🕶️</span>
+    <span>👖</span>
+    <span>👢</span>
+    <span>✨</span>
+    <span>👛</span>
+    <span>🧥</span>
+    <span>✨</span>
+</div>
 
     <!-- Navigation -->
     <nav class="wardrobe-nav">
@@ -101,6 +116,17 @@
                                 + Create
                             </button>
 
+                            <button type="button"
+                                    class="outline-button"
+                                    onclick="editCategory()">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                    class="outline-button"
+                                    onclick="deleteCategory()">
+                                Delete
+                            </button>
                             <!-- Create Category Popup -->
                             <div id="categoryModal" class="category-modal">
 
@@ -193,42 +219,144 @@
 
                 </div>
 
-                <!-- Search and Filters -->
-                <div class="wardrobe-filters">
+<!-- Search/ filters -->
+                
+<div class="wardrobe-filters">
 
-                    <input type="search"
-                           id="clothingSearch"
-                           placeholder="Search by type, category, or season..."
-                           oninput="filterClothing()">
+    <input type="search"
+           id="clothingSearch"
+           placeholder="Search your wardrobe..."
+           oninput="filterClothing()">
 
-                    <select id="categoryFilter"
-                            onchange="filterClothing()">
+    <div class="filter-wrapper">
 
-                        <option value="">All Categories</option>
+        <button type="button"
+                id="filterToggle"
+                class="filter-toggle"
+                aria-expanded="false"
+                aria-controls="filterPopup"
+                onclick="toggleFilterPopup()">
+            ☷ Filters
+        </button>
 
-                        {% for category in categories %}
+        <div id="filterPopup" class="filter-popup" hidden>
 
-                            <option value="{{ category.category_id }}">
-                                {{ category.category_name }}
-                            </option>
+            <div class="filter-heading">
+                <h3>Filter Your Wardrobe ♡</h3>
 
-                        {% endfor %}
+                <button type="button"
+                        class="filter-close"
+                        aria-label="Close filters"
+                        onclick="closeFilterPopup()">
+                    &times;
+                </button>
+            </div>
 
-                    </select>
+            <label for="categoryFilter">Category</label>
 
-                    <select id="seasonFilter"
-                            onchange="filterClothing()">
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
 
-                        <option value="">All Seasons</option>
-                        <option value="Spring">Spring</option>
-                        <option value="Summer">Summer</option>
-                        <option value="Fall">Fall</option>
-                        <option value="Winter">Winter</option>
+                {% for category in categories %}
+                    <option value="{{ category.category_id }}">
+                        {{ category.category_name }}
+                    </option>
+                {% endfor %}
+            </select>
 
-                    </select>
+            <label for="seasonFilter">Season</label>
 
-                </div>
+            <select id="seasonFilter">
+                <option value="">All Seasons</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+                <option value="Fall">Fall</option>
+                <option value="Winter">Winter</option>
+            </select>
 
+            <label for="typeFilter">Clothing Type</label>
+
+            <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="Shirt">Shirt</option>
+                <option value="Blouse">Blouse</option>
+                <option value="Sweatshirt">Sweatshirt</option>
+                <option value="Sweater">Sweater</option>
+                <option value="Jacket">Jacket</option>
+                <option value="Tank Top">Tank Top</option>
+                <option value="Pants">Pants</option>
+                <option value="Shorts">Shorts</option>
+                <option value="Skirt">Skirt</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Necklace">Necklace</option>
+                <option value="Bracelet">Bracelet</option>
+                <option value="Hat">Hat</option>
+            </select>
+
+            <label>Color</label>
+
+            <input type="hidden" id="colorFilter" value="">
+
+            <div class="filter-colors" id="filterColors">
+
+                <button type="button"
+                        class="color-option selected"
+                        data-color=""
+                        onclick="selectFilterColor(this)">
+                    All
+                </button>
+
+                {% for name, hex in [
+                    ('Black', '#000000'),
+                    ('White', '#ffffff'),
+                    ('Gray', '#808080'),
+                    ('Beige', '#d8c3a5'),
+                    ('Brown', '#795548'),
+                    ('Pink', '#ff69b4'),
+                    ('Red', '#dc3545'),
+                    ('Orange', '#ff9800'),
+                    ('Yellow', '#f4d03f'),
+                    ('Green', '#4caf50'),
+                    ('Blue', '#4285d4'),
+                    ('Purple', '#9c27b0')
+                ] %}
+
+                    <button type="button"
+                            class="color-option"
+                            data-color="{{ name }}"
+                            style="background-color: {{ hex }};"
+                            title="{{ name }}"
+                            aria-label="{{ name }}"
+                            onclick="selectFilterColor(this)">
+                    </button>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="selectedColorName">All Colors</p>
+
+            <div class="filter-actions">
+
+                <button type="button"
+                        class="outline-button"
+                        onclick="clearWardrobeFilters()">
+                    Clear Filters
+                </button>
+
+                <button type="button"
+                        class="pink-button"
+                        onclick="applyWardrobeFilters()">
+                    Apply Filters
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
                 <!-- Clothing Grid -->
                 <div class="wardrobe-grid">
 
@@ -370,7 +498,8 @@
                         id="saveOutfitButton"
                         class="heart-button"
                         title="Save outfit"
-                        aria-label="Save outfit">
+                        aria-label="Save outfit"
+                         onclick="openSaveOutfitModal()">
                     &#9825;
                 </button>
 
@@ -379,6 +508,61 @@
         </section>
 
     </main>
+    <div id="saveOutfitModal" class="save-outfit-modal">
+    <div class="save-outfit-content">
+
+        <button type="button"
+                class="close-item-details"
+                onclick="closeSaveOutfitModal()">
+            &times;
+        </button>
+
+        <h2>Save Your Outfit ♡</h2>
+
+        <form id="saveOutfitForm"
+              onsubmit="saveOutfit(event)">
+
+            <label for="outfitCategory">Category</label>
+
+            <select id="outfitCategory" required>
+                <option value="">Choose category</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.category_id }}">
+                        {{ category.category_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="outfitSeason">Season</label>
+
+            <select id="outfitSeason" required>
+                <option value="">Choose season</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+                <option value="Fall">Fall</option>
+                <option value="Winter">Winter</option>
+                <option value="All Seasons">All Seasons</option>
+            </select>
+
+            <label for="outfitDescription">Description</label>
+
+            <textarea id="outfitDescription"
+                      maxlength="255"
+                      placeholder="Describe your outfit..."></textarea>
+
+            <p id="saveOutfitMessage"
+               aria-live="polite"></p>
+
+            <button type="submit"
+                    class="pink-button">
+                Save Outfit ♡
+            </button>
+
+        </form>
+
+    </div>
+</div>
 
     <!-- Clothing Item Details Popup -->
     <div id="itemDetailsModal" class="item-details-modal">
@@ -424,22 +608,28 @@
 
             </div>
 
-            <!-- Add to Outfit and Edit Buttons -->
+            <!-- add outfit /edit Buttons -->
             <div id="detailsActions" class="details-actions">
 
                 <button type="button"
-                        class="pink-button"
-                        onclick="addFromDetails()">
-                    + Add to Outfit
-                </button>
+                    class="pink-button"
+                    onclick="addFromDetails()">
+                + Add to Outfit
+            </button>
 
-                <button type="button"
-                        class="outline-button"
-                        onclick="editItemDetails()">
-                    Edit
-                </button>
+    <button type="button"
+            class="outline-button"
+            onclick="editItemDetails()">
+        Edit
+    </button>
 
-            </div>
+    <button type="button"
+            class="delete-item-button"
+            onclick="deleteClothingItem(this)">
+        Delete
+    </button>
+
+</div>
 
             <!-- Edit Clothing Item Form -->
             <form id="editItemForm"
@@ -577,8 +767,6 @@
         
 
 
-        <!-- Step 1 -->
-
         <div class="help-step">
 
             <h3>1. Add Clothing</h3>
@@ -592,12 +780,37 @@
 
         </div>
 
+        <div class="help-step">
 
-        <!-- Step 2 -->
+    <h3>2. Uploading Images</h3>
+
+    <p>
+        Click Choose File under Upload Image and select
+        a picture of your clothing item from your device.
+        Then click Add Item to save it to your wardrobe.
+    </p>
+
+    <p>
+        For best results, use a clear image with a
+        plain background and good lighting.
+    </p>
+
+    <p style="color: #c94c76; font-weight: bold; margin-top: 10px;">
+        IMPORTANT: ONLY CLOTHING ITEMS ARE ALLOWED.
+    </p>
+
+    <p>
+        Only upload pictures of clothing, shoes, and
+        fashion accessories. Do not upload selfies,
+        unrelated objects, or inappropriate images.
+    </p>
+
+</div>
+
 
         <div class="help-step">
 
-            <h3>2. Create Categories</h3>
+            <h3>3. Create Categories</h3>
 
             <p>
                 Click the + Create button next to Category.
@@ -609,27 +822,26 @@
         </div>
 
 
-        <!-- Step 3 -->
 
         <div class="help-step">
 
-            <h3>3. Find Your Clothing</h3>
+            <h3>4. Find Your Clothing</h3>
 
             <p>
                 Use the search bar to find clothing items.
-                You can also filter your wardrobe by
-                category or season to find exactly
-                what you are looking for.
+        Click the Filters button to filter your wardrobe
+        by category, season, clothing type, or color.
+        You can select multiple filters at once.
+        Click Apply Filters to view your results or
+        Clear Filters to reset your selections.
             </p>
 
         </div>
 
 
-        <!-- Step 4 -->
-
         <div class="help-step">
 
-            <h3>4. View and Edit Clothing</h3>
+            <h3>5. View and Edit Clothing</h3>
 
             <p>
                 Click on a clothing picture to view its
@@ -641,11 +853,9 @@
         </div>
 
 
-        <!-- Step 5 -->
-
         <div class="help-step">
 
-            <h3>5. Create an Outfit</h3>
+            <h3>6. Create an Outfit</h3>
 
             <p>
                 Click the + button on a clothing item
@@ -657,11 +867,9 @@
         </div>
 
 
-        <!-- Step 6 -->
-
         <div class="help-step">
 
-            <h3>6. Remove Clothing from an Outfit</h3>
+            <h3>7. Remove Clothing from an Outfit</h3>
 
             <p>
                 Click a clothing item inside the outfit
@@ -672,11 +880,9 @@
         </div>
 
 
-        <!-- Step 7 -->
-
         <div class="help-step">
 
-            <h3>7. Favorites</h3>
+            <h3>8. Favorites</h3>
 
             <p>
                 Click Favorites in the navigation bar
@@ -686,11 +892,9 @@
         </div>
 
 
-        <!-- Step 8 -->
-
         <div class="help-step">
 
-            <h3>8. Log Out</h3>
+            <h3>9. Log Out</h3>
 
             <p>
                 Click Logout in the navigation bar
@@ -864,73 +1068,254 @@
 
         // SEARCH AND FILTER CLOTHING
 
-        function filterClothing() {
+let appliedFilters = {
+    category: "",
+    season: "",
+    type: "",
+    color: ""
+};
 
-            const search = document
-                .getElementById("clothingSearch")
-                .value.toLowerCase().trim();
+function toggleFilterPopup() {
+    const popup = document.getElementById("filterPopup");
 
-            const category = document
-                .getElementById("categoryFilter")
-                .value;
+    if (!popup.hidden) {
+        closeFilterPopup();
+        return;
+    }
 
-            const season = document
-                .getElementById("seasonFilter")
-                .value;
+    document.getElementById("categoryFilter").value =
+        appliedFilters.category;
 
-            const items = document
-                .querySelectorAll(".wardrobe-item");
+    document.getElementById("seasonFilter").value =
+        appliedFilters.season;
 
-            let visibleItems = 0;
+    document.getElementById("typeFilter").value =
+        appliedFilters.type;
 
-            items.forEach(function(item) {
+    document.querySelectorAll(".color-option").forEach(button => {
+        if (button.dataset.color === appliedFilters.color) {
+            selectFilterColor(button);
+        }
+    });
 
-                const itemText = [
-                    item.dataset.type,
-                    item.dataset.categoryName,
-                    item.dataset.season,
-                    item.dataset.color,
-                    item.dataset.description
-                ].join(" ").toLowerCase();
+    popup.hidden = false;
 
-                const itemCategory = item.dataset.category;
+    document.getElementById("filterToggle")
+        .setAttribute("aria-expanded", "true");
+}
 
-                const itemSeason = item.dataset.season;
+function closeFilterPopup() {
+    document.getElementById("filterPopup").hidden = true;
 
-                const matchesSearch =
-                    itemText.includes(search);
+    document.getElementById("filterToggle")
+        .setAttribute("aria-expanded", "false");
+}
 
-                const matchesCategory =
-                    category === "" || itemCategory === category;
+function selectFilterColor(button) {
 
-                const matchesSeason =
-                    season === "" || itemSeason === season;
+    document.querySelectorAll(".color-option")
+        .forEach(option => {
+            option.classList.remove("selected");
+            option.setAttribute("aria-pressed", "false");
+        });
 
-                if (matchesSearch &&
-                    matchesCategory &&
-                    matchesSeason) {
+    button.classList.add("selected");
+    button.setAttribute("aria-pressed", "true");
 
-                    item.style.display = "";
+    document.getElementById("colorFilter").value =
+        button.dataset.color;
 
-                    visibleItems++;
+    document.getElementById("selectedColorName").textContent =
+        button.dataset.color || "All Colors";
+}
 
-                } else {
+// Convert saved hex colors into general color groups
 
-                    item.style.display = "none";
+function getColorGroup(hex) {
 
-                }
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return "";
 
-            });
+    const r = parseInt(hex.substring(1, 3), 16) / 255;
+    const g = parseInt(hex.substring(3, 5), 16) / 255;
+    const b = parseInt(hex.substring(5, 7), 16) / 255;
 
-            document.getElementById("noSearchResults")
-                .style.display =
-                    items.length > 0 && visibleItems === 0
-                    ? "block"
-                    : "none";
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
 
+    let hue = 0;
+    const lightness = (max + min) / 2;
+
+    const saturation = delta === 0 ? 0 :
+        delta / (1 - Math.abs(2 * lightness - 1));
+
+    if (delta !== 0) {
+        if (max === r) {
+            hue = ((g - b) / delta) % 6;
+        } else if (max === g) {
+            hue = (b - r) / delta + 2;
+        } else {
+            hue = (r - g) / delta + 4;
         }
 
+        hue *= 60;
+        if (hue < 0) hue += 360;
+    }
 
+    if (lightness < 0.13) return "Black";
+
+    if (lightness > 0.92 && saturation < 0.35)
+        return "White";
+
+    if (saturation < 0.12) return "Gray";
+
+    if (hue >= 15 && hue < 60 &&
+        lightness > 0.65 && saturation < 0.65)
+        return "Beige";
+
+    if (hue >= 10 && hue < 55 &&
+        lightness < 0.48)
+        return "Brown";
+
+    if ((hue >= 320 || hue < 15) &&
+        lightness > 0.60)
+        return "Pink";
+
+    if (hue < 15 || hue >= 345) return "Red";
+    if (hue < 45) return "Orange";
+    if (hue < 70) return "Yellow";
+    if (hue < 170) return "Green";
+    if (hue < 260) return "Blue";
+    if (hue < 320) return "Purple";
+
+    return "Pink";
+}
+
+function applyWardrobeFilters() {
+
+    appliedFilters = {
+        category: document.getElementById("categoryFilter").value,
+        season: document.getElementById("seasonFilter").value,
+        type: document.getElementById("typeFilter").value,
+        color: document.getElementById("colorFilter").value
+    };
+
+    filterClothing();
+    closeFilterPopup();
+}
+
+function clearWardrobeFilters() {
+
+    document.getElementById("categoryFilter").value = "";
+    document.getElementById("seasonFilter").value = "";
+    document.getElementById("typeFilter").value = "";
+
+    selectFilterColor(
+        document.querySelector('.color-option[data-color=""]')
+    );
+
+    appliedFilters = {
+        category: "",
+        season: "",
+        type: "",
+        color: ""
+    };
+
+    filterClothing();
+}
+
+function filterClothing() {
+
+    const search = document.getElementById("clothingSearch")
+        .value.toLowerCase().trim();
+
+    const categoryDropdown =
+        document.getElementById("categoryFilter");
+
+    // Reset category filter if its deleted.
+    if (!Array.from(categoryDropdown.options).some(
+        option => option.value === appliedFilters.category
+    )) {
+        appliedFilters.category = "";
+    }
+
+    const items = document.querySelectorAll(".wardrobe-item");
+
+    let visibleItems = 0;
+
+    items.forEach(function(item) {
+
+        const colorGroup = getColorGroup(item.dataset.color || "");
+
+        const itemText = [
+            item.dataset.type,
+            item.dataset.categoryName,
+            item.dataset.season,
+            item.dataset.color,
+            item.dataset.description,
+            colorGroup
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = itemText.includes(search);
+
+        const matchesCategory =
+            !appliedFilters.category ||
+            item.dataset.category === appliedFilters.category;
+
+        const matchesSeason =
+            !appliedFilters.season ||
+            item.dataset.season === appliedFilters.season;
+
+        const matchesType =
+            !appliedFilters.type ||
+            item.dataset.type === appliedFilters.type;
+
+        const matchesColor =
+            !appliedFilters.color ||
+            colorGroup === appliedFilters.color;
+
+        const matches =
+            matchesSearch &&
+            matchesCategory &&
+            matchesSeason &&
+            matchesType &&
+            matchesColor;
+
+        item.style.display = matches ? "" : "none";
+
+        if (matches) visibleItems++;
+    });
+
+    document.getElementById("noSearchResults")
+        .style.display =
+            items.length > 0 && visibleItems === 0
+                ? "block"
+                : "none";
+
+    const activeCount = Object.values(appliedFilters)
+        .filter(Boolean).length;
+
+    document.getElementById("filterToggle").textContent =
+        activeCount > 0
+            ? "☷ Filters (" + activeCount + ")"
+            : "☷ Filters";
+}
+
+// Close filters when clicking outside
+
+document.addEventListener("click", function(event) {
+    if (!event.target.closest(".filter-wrapper")) {
+        closeFilterPopup();
+    }
+});
+
+// Close filters with Escape
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeFilterPopup();
+    }
+});
         // OUTFIT BUILDER
 
         const outfitSlots = {
@@ -1307,18 +1692,18 @@
 
         function cancelItemEdit() {
 
-            document.getElementById("editItemForm").reset();
+    document.getElementById("editItemForm").reset();
 
-            document.getElementById("editItemForm")
-                .style.display = "none";
+    document.getElementById("editItemForm")
+        .style.display = "none";
 
-            document.querySelector(".item-details-info")
-                .style.display = "";
+    document.querySelector(".item-details-info")
+        .style.display = "";
 
-            document.getElementById("detailsActions")
-                .style.display = "flex";
+    document.getElementById("detailsActions")
+        .style.display = "grid";
 
-        }
+}
 
 
         async function saveItemChanges(event) {
@@ -1538,7 +1923,300 @@
 
         }, true);
 
-    </script>
+    function openSaveOutfitModal() {
+
+    if (Object.keys(selectedOutfit).length === 0) {
+        alert("Please add clothing items to your outfit first.");
+        return;
+    }
+
+    document.getElementById("saveOutfitForm").reset();
+
+    document.getElementById("outfitCategory").innerHTML =
+        document.getElementById("categorySelect").innerHTML;
+
+    document.getElementById("saveOutfitMessage").textContent = "";
+
+    document.getElementById("saveOutfitModal")
+        .style.display = "flex";
+}
+
+function closeSaveOutfitModal() {
+
+    document.getElementById("saveOutfitModal")
+        .style.display = "none";
+}
+
+async function saveOutfit(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("saveOutfitForm");
+    const button = form.querySelector('button[type="submit"]');
+    const message = document.getElementById("saveOutfitMessage");
+
+    button.disabled = true;
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch("/save_outfit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                category_id: Number(document.getElementById("outfitCategory").value),
+                season: document.getElementById("outfitSeason").value,
+                outfit_description: document.getElementById("outfitDescription").value,
+                item_ids: [...new Set(Object.values(selectedOutfit).map(Number))]
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.error || "Unable to save outfit.";
+            return;
+        }
+
+        closeSaveOutfitModal();
+        clearOutfit();
+
+        alert("Outfit saved to Favorites!");
+
+    } catch (error) {
+
+        message.textContent = "Unable to save outfit.";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        closeSaveOutfitModal();
+    }
+
+});
+    async function editCategory() {
+    const select = document.getElementById("categorySelect");
+    const categoryId = select.value;
+
+    if (!categoryId) {
+        alert("Please select a category to edit.");
+        return;
+    }
+
+    const currentName = select.options[select.selectedIndex].textContent.trim();
+
+    const newName = prompt("Edit category name:", currentName);
+
+    if (newName === null) return;
+
+    if (!newName.trim()) {
+        alert("Please enter a category name.");
+        return;
+    }
+
+    if (newName.trim().length > 50) {
+        alert("Category name is too long.");
+        return;
+    }
+
+    if (newName.trim() === currentName) return;
+
+    const formData = new FormData();
+    formData.append("category_name", newName.trim());
+
+    try {
+        const response = await fetch("/edit_category/" + categoryId, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Unable to edit category.");
+            return;
+        }
+
+        const categoryName = data.category_name || newName.trim();
+
+        ["categorySelect", "categoryFilter", "editCategory", "outfitCategory"]
+            .forEach(function(id) {
+                const dropdown = document.getElementById(id);
+
+                if (!dropdown) return;
+
+                Array.from(dropdown.options).forEach(function(option) {
+                    if (option.value === categoryId) {
+                        option.textContent = categoryName;
+                    }
+                });
+            });
+
+        document.querySelectorAll(".wardrobe-item")
+            .forEach(function(item) {
+                if (item.dataset.category === categoryId) {
+                    item.dataset.categoryName = categoryName;
+
+                    const paragraphs = item.querySelectorAll("p");
+
+                    if (paragraphs[1]) {
+                        paragraphs[1].textContent = categoryName;
+                    }
+                }
+            });
+
+        filterClothing();
+
+        alert("Category updated successfully!");
+
+    } catch (error) {
+        alert("Unable to edit category.");
+    }
+}
+
+
+async function deleteCategory() {
+    const select = document.getElementById("categorySelect");
+    const categoryId = select.value;
+
+    if (!categoryId) {
+        alert("Please select a category to delete.");
+        return;
+    }
+
+    const categoryName = select.options[select.selectedIndex].textContent.trim();
+
+    if (!confirm("Delete " + categoryName + "?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/delete_category/" + categoryId, {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Unable to delete category.");
+            return;
+        }
+
+        ["categorySelect", "categoryFilter", "editCategory", "outfitCategory"]
+            .forEach(function(id) {
+                const dropdown = document.getElementById(id);
+
+                if (!dropdown) return;
+
+                Array.from(dropdown.options).forEach(function(option) {
+                    if (option.value === categoryId) {
+                        option.remove();
+                    }
+                });
+            });
+
+        select.value = "";
+
+        filterClothing();
+
+        alert("Category deleted successfully!");
+
+    } catch (error) {
+        alert("Unable to delete category.");
+    }
+}
+   async function deleteClothingItem(button) {
+
+    if (!activeClothingItem) return;
+
+    const item = activeClothingItem;
+    const itemId = item.dataset.itemId;
+
+    if (!confirm(
+        "Are you sure you want to permanently delete this " +
+        item.dataset.type + " from your wardrobe?"
+    )) {
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/delete_item/" + itemId,
+            {
+                method: "POST"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.error || "Unable to delete clothing item.");
+            return;
+        }
+
+        Object.keys(selectedOutfit).forEach(slotId => {
+
+            if (selectedOutfit[slotId] === itemId) {
+                removeOutfitItem(slotId);
+            }
+
+        });
+
+        if (activeClothingItem === item) {
+            closeItemDetails();
+        }
+
+        item.remove();
+
+        const remainingItems =
+            document.querySelectorAll(".wardrobe-item");
+
+        remainingItems.forEach((card, index) => {
+            card.querySelector("h3").textContent =
+                "Clothing Item " + (index + 1);
+        });
+
+        if (remainingItems.length === 0) {
+
+            const message = document.createElement("p");
+
+            message.className = "empty-wardrobe";
+            message.textContent =
+                "Your wardrobe is empty. Add your first clothing item!";
+
+            document.querySelector(".wardrobe-grid")
+                .appendChild(message);
+
+        }
+
+        filterClothing();
+
+        alert("Clothing item deleted successfully!");
+
+    } catch (error) {
+
+        alert("Unable to delete clothing item.");
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+   </script>
 
 </body>
 </html>
