@@ -1,0 +1,7 @@
+Flask
+Pillow
+mysql-connector-python
+python-dotenv
+Werkzeug
+certifi
+gunicorn
