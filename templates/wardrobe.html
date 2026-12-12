@@ -61,9 +61,12 @@
                     <h2>Add Item</h2>
 
                     <form class="add-item-form"
-                          action="/add_item"
-                          method="POST"
-                          enctype="multipart/form-data">
+                        id="addItemForm"
+                        action="/add_item"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        onsubmit="uploadClothingItem(event)"
+                        novalidate>
 
                         <!-- Clothing Type -->
                         <label for="itemType">Type</label>
@@ -197,7 +200,9 @@
                                required>
 
                         <!-- Add Item Button -->
-                        <button type="submit" class="pink-button">
+                        <button type="submit"
+                                class="pink-button"
+                                id="uploadItemButton">
                             Add Item
                         </button>
 
@@ -910,7 +915,36 @@
 
     </aside>
 
+    <!-- UPLOAD ERROR POPUP -->
 
+<dialog id="uploadErrorModal"
+        class="upload-error-modal"
+        aria-labelledby="uploadErrorTitle"
+        aria-describedby="uploadErrorMessage">
+
+    <div class="upload-error-content">
+
+        <div class="upload-error-icon">
+            ♡
+        </div>
+
+        <h2 id="uploadErrorTitle">
+            Upload Failed!
+        </h2>
+
+        <p id="uploadErrorMessage">
+            Unable to upload your clothing item.
+        </p>
+
+        <button type="button"
+                class="pink-button"
+                onclick="closeUploadError()">
+            Try Again
+        </button>
+
+    </div>
+
+</dialog>
     <script>
 
         // CREATE CATEGORY POPUP
@@ -2212,6 +2246,138 @@ async function deleteCategory() {
     } finally {
 
         button.disabled = false;
+
+    }
+
+}
+// CLOTHING UPLOAD ERROR POPUP
+
+function showUploadError(message) {
+
+    const modal = document.getElementById("uploadErrorModal");
+
+    document.getElementById("uploadErrorMessage")
+        .textContent = message;
+
+    if (!modal.open) {
+        modal.showModal();
+    }
+}
+
+
+function closeUploadError() {
+
+    document.getElementById("uploadErrorModal").close();
+
+}
+
+
+// UPLOAD CLOTHING ITEM
+
+async function uploadClothingItem(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("addItemForm");
+    const button = document.getElementById("uploadItemButton");
+    const imageInput = document.getElementById("imageUpload");
+    const image = imageInput.files[0];
+
+    if (button.disabled) {
+        return;
+    }
+
+    if (!document.getElementById("itemType").value) {
+
+        showUploadError("Please select a clothing type.");
+        return;
+
+    }
+
+    if (!document.getElementById("categorySelect").value) {
+
+        showUploadError("Please select or create a category.");
+        return;
+
+    }
+
+    if (!image) {
+
+        showUploadError("Please select an image to upload.");
+        return;
+
+    }
+
+    if (image.size > 5 * 1024 * 1024) {
+
+        showUploadError(
+            "Your image exceeds the 5 MB limit. Please choose a smaller image."
+        );
+
+        return;
+
+    }
+
+    if (image.size === 0) {
+
+        showUploadError(
+            "The selected image is empty. Please choose another image."
+        );
+
+        return;
+
+    }
+
+    const formData = new FormData(form);
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+
+    try {
+
+        const response = await fetch("/add_item", {
+
+            method: "POST",
+            body: formData
+
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (response.status === 413) {
+
+            showUploadError(
+                "Your image is too large. Please upload an image no larger than 5 MB."
+            );
+
+            return;
+
+        }
+
+        if (!response.ok || !data || !data.success) {
+
+            showUploadError(
+                data?.error ||
+                "Unable to upload your clothing item. Please try again."
+            );
+
+            return;
+
+        }
+
+        // auto refresh wardrobe after an upload
+        window.location.reload();
+
+    } catch (error) {
+
+        showUploadError(
+            "Unable to connect to DressMe. Please check your connection and try again."
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Add Item";
 
     }
 

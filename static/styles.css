@@ -2466,3 +2466,61 @@ input.field-error {
 #detailsActions .pink-button {
     grid-column: 1 / -1;
 }
+
+/* UPLOAD ERROR POPUP */
+
+.upload-error-modal {
+    margin: auto;
+    border: 2px solid #efa4c1;
+    border-radius: 20px;
+    background: #fff0f5;
+    width: 400px;
+    max-width: calc(100% - 40px);
+    padding: 0;
+    box-sizing: border-box;
+    box-shadow: 0 0 30px rgba(220, 80, 140, 0.35);
+}
+
+.upload-error-modal::backdrop {
+    background: rgba(70, 20, 40, 0.35);
+    backdrop-filter: blur(3px);
+}
+
+.upload-error-content {
+    padding: 30px;
+    text-align: center;
+}
+
+.upload-error-icon {
+    font-size: 55px;
+    line-height: 1;
+    color: #dc6397;
+    margin-bottom: 15px;
+}
+
+.upload-error-content h2 {
+    font-family: "Pacifico", cursive;
+    color: #d64b86;
+    font-size: 28px;
+    margin: 0 0 15px;
+}
+
+.upload-error-content p {
+    color: #a34c70;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.upload-error-content .pink-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 10px;
+}
+
+#uploadItemButton:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

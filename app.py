@@ -8,6 +8,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import certifi
 from uuid import uuid4
 from PIL import Image
+from werkzeug.exceptions import RequestEntityTooLarge
 
 load_dotenv()
 
@@ -21,7 +22,16 @@ UPLOAD_FOLDER = os.path.join(
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_large_upload(error):
+    return jsonify({
+        "error": "Your image is too large. Please upload an image smaller than 5 MB."
+    }), 413
 
 
 # Connect to TiDB Cloud
@@ -341,13 +351,14 @@ def create_category():
         if db is not None:
             db.close()
 
-
 # ADD CLOTHING ITEM
 @app.route("/add_item", methods=["POST"])
 def add_item():
 
     if "user_id" not in session:
-        return redirect(url_for("login"))
+        return jsonify({
+            "error": "Your session has expired. Please log in again."
+        }), 401
 
     user_id = session["user_id"]
 
@@ -356,9 +367,6 @@ def add_item():
     season = request.form.get("season")
     color = request.form.get("color")
     description = request.form.get("item_description", "").strip()
-    if len(description) > 200:
-        return "Description must be 200 characters or less.", 400
-
     image = request.files.get("image")
 
     clothing_types = [
@@ -367,68 +375,116 @@ def add_item():
         "Skirt", "Shoes", "Necklace", "Bracelet", "Hat"
     ]
 
-    if item_name not in clothing_types or not category_id:
-        return "Please select a valid type and category.", 400
+    if item_name not in clothing_types:
+        return jsonify({
+            "error": "Please select a valid clothing type."
+        }), 400
+
+    if not category_id:
+        return jsonify({
+            "error": "Please select or create a category."
+        }), 400
+
+    if len(description) > 200:
+        return jsonify({
+            "error": "Your description must be 200 characters or less."
+        }), 400
 
     if not image or not image.filename:
-        return "Please upload an image.", 400
+        return jsonify({
+            "error": "Please select an image to upload."
+        }), 400
 
-    db = get_db_connection()
-    cursor = db.cursor()
+    # Check image size
+    image.stream.seek(0, os.SEEK_END)
+    image_size = image.stream.tell()
+    image.stream.seek(0)
 
-    cursor.execute("""
-        SELECT category_id
-        FROM categories
-        WHERE category_id = %s AND user_id = %s
-    """, (category_id, user_id))
+    if image_size > MAX_IMAGE_SIZE:
+        return jsonify({
+            "error": "Your image exceeds the 5 MB limit. Please choose a smaller image."
+        }), 413
 
-    if not cursor.fetchone():
+    if image_size == 0:
+        return jsonify({
+            "error": "The selected image is empty. Please choose another image."
+        }), 400
 
-        cursor.close()
-        db.close()
-
-        return "Invalid category.", 400
-
-    filename = uuid4().hex + ".png"
-
-    file_path = os.path.join(
-        UPLOAD_FOLDER, filename
-    )
-
-    try:
-
-        with Image.open(image.stream) as uploaded_image:
-
-            if uploaded_image.format not in (
-                "JPEG", "PNG", "WEBP"
-            ):
-                raise ValueError("Unsupported image format")
-
-            uploaded_image.thumbnail((1600, 1600))
-
-            uploaded_image.convert("RGBA").save(
-                file_path, "PNG"
-            )
-
-    except Exception:
-
-        if os.path.exists(file_path):
-            os.remove(file_path)
-
-        cursor.close()
-        db.close()
-
-        return "Please upload a valid image.", 400
-
-    image_path = "uploads/" + filename
+    db = None
+    cursor = None
+    file_path = None
+    saved = False
 
     try:
 
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        # Check category ownership
         cursor.execute("""
-            INSERT INTO clothing_items
+            select category_id
+            from categories
+            where category_id = %s and user_id = %s
+        """, (category_id, user_id))
+
+        if not cursor.fetchone():
+            return jsonify({
+                "error": "This category is no longer available. Please select another category."
+            }), 400
+
+        filename = uuid4().hex + ".png"
+
+        file_path = os.path.join(
+            UPLOAD_FOLDER, filename
+        )
+
+        # Validate and process image
+        try:
+
+            with Image.open(image.stream) as uploaded_image:
+
+                if uploaded_image.format not in (
+                    "JPEG", "PNG", "WEBP"
+                ):
+                    return jsonify({
+                        "error": "Unsupported image format. Please upload a PNG, JPG, JPEG, or WebP image."
+                    }), 400
+
+                uploaded_image.thumbnail((1600, 1600))
+
+                processed_image = uploaded_image.convert("RGBA")
+
+        except Exception as error:
+
+            print("Image processing error:", error)
+
+            return jsonify({
+                "error": "This image could not be opened. It may be corrupted or unsupported. Please choose another image."
+            }), 400
+
+        # Save image
+        try:
+
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+            processed_image.save(file_path, "PNG")
+
+        except OSError as error:
+
+            print("Image storage error:", error)
+
+            return jsonify({
+                "error": "DressMe could not store your image. Please try again."
+            }), 500
+
+        image_path = "uploads/" + filename
+
+        # Save clothing item
+        cursor.execute("""
+            insert into clothing_items
             (user_id, category_id, item_name, season,
              color, item_description, image_path)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            values (%s, %s, %s, %s, %s, %s, %s)
         """, (
             user_id,
             category_id,
@@ -440,24 +496,36 @@ def add_item():
         ))
 
         db.commit()
+        saved = True
+
+        return jsonify({
+            "success": True
+        })
 
     except mysql.connector.Error as error:
 
-        db.rollback()
-
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        if db is not None:
+            db.rollback()
 
         print("Clothing database error:", error)
 
-        return "Unable to save clothing item.", 500
+        return jsonify({
+            "error": "Unable to save your clothing item to the database. Please try again."
+        }), 500
 
     finally:
 
-        cursor.close()
-        db.close()
+        if not saved and file_path and os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except OSError as error:
+                print("Image cleanup error:", error)
 
-    return redirect(url_for("wardrobe"))
+        if cursor is not None:
+            cursor.close()
+
+        if db is not None:
+            db.close()
 # EDIT CLOTHING ITEMm
 @app.route("/edit_item/<int:item_id>", methods=["POST"])
 def edit_item(item_id):
