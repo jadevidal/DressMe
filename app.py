@@ -884,7 +884,35 @@ def delete_item(item_id):
                 "error": "Clothing item not found"
             }), 404
 
-        # Check if the item belongs to a saved outfit
+        # Check if the item belongs to an active favorite
+        cursor.execute("""
+            select oi.outfit_id
+            from outfit_items oi
+            join favorites f
+                on oi.outfit_id = f.outfit_id
+            where oi.item_id = %s
+            limit 1
+        """, (item_id,))
+
+        if cursor.fetchone():
+            return jsonify({
+                "error": "This clothing item is part of a favorite outfit. Remove the outfit from Favorites before deleting this item."
+            }), 409
+
+        # Remove old outfit relationships for this user
+        cursor.execute("""
+            delete oi
+            from outfit_items oi
+            join outfits o
+                on oi.outfit_id = o.outfit_id
+            left join favorites f
+                on oi.outfit_id = f.outfit_id
+            where oi.item_id = %s
+            and o.user_id = %s
+            and f.outfit_id is null
+        """, (item_id, user_id))
+
+        # Check for any remaining outfit relationships
         cursor.execute("""
             select outfit_id
             from outfit_items
@@ -893,8 +921,10 @@ def delete_item(item_id):
         """, (item_id,))
 
         if cursor.fetchone():
+            db.rollback()
+
             return jsonify({
-                "error": "This clothing item is part of a saved outfit. Remove the saved outfit before deleting this item."
+                "error": "This clothing item is still connected to another saved outfit."
             }), 409
 
         # Delete clothing item from database
