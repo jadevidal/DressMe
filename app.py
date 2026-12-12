@@ -749,7 +749,7 @@ def save_outfit():
             if not cursor.fetchone():
                 return jsonify({"error": "Invalid clothing item"}), 400
 
-                cursor.execute("""
+        cursor.execute("""
                     insert into outfits
                     (outfit_name, outfit_description, user_id, category_id, season)
                     values (%s, %s, %s, %s, %s)
