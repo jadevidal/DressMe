@@ -9,8 +9,22 @@ import certifi
 from uuid import uuid4
 from PIL import Image
 from werkzeug.exceptions import RequestEntityTooLarge
+import cloudinary
+import cloudinary.uploader
+from io import BytesIO
 
 load_dotenv()
+
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
+
+print("Cloud name loaded:", bool(cloudinary.config().cloud_name))
+print("API key loaded:", bool(cloudinary.config().api_key))
+print("API secret loaded:", bool(cloudinary.config().api_secret))
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
@@ -47,6 +61,23 @@ def get_db_connection():
         ssl_verify_cert=True
     )
 
+# Upload image to Cloudinary 
+def upload_to_cloudinary(processed_image):
+    buffer = BytesIO()
+
+    processed_image.save(buffer, format="PNG")
+
+    buffer.seek(0)
+
+    result = cloudinary.uploader.upload(
+        buffer,
+        folder="dressme",
+        public_id=uuid4().hex,
+        resource_type="image",
+        overwrite=False
+    )
+
+    return result["secure_url"]
 
 # HOME PAGE
 @app.route("/")
@@ -462,22 +493,18 @@ def add_item():
                 "error": "This image could not be opened. It may be corrupted or unsupported. Please choose another image."
             }), 400
 
-        # Save image
+        # Upload image to Cloudinary
         try:
 
-            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            image_path = upload_to_cloudinary(processed_image)
 
-            processed_image.save(file_path, "PNG")
+        except Exception as error:
 
-        except OSError as error:
-
-            print("Image storage error:", error)
+            print("Cloudinary upload error:", error)
 
             return jsonify({
-                "error": "DressMe could not store your image. Please try again."
+                "error": "Unable to upload your image. Please try again."
             }), 500
-
-        image_path = "uploads/" + filename
 
         # Save clothing item
         cursor.execute("""
@@ -586,12 +613,6 @@ def edit_item(item_id):
 
         if image and image.filename:
 
-            filename = uuid4().hex + ".png"
-
-            new_file_path = os.path.join(
-                UPLOAD_FOLDER, filename
-            )
-
             try:
 
                 with Image.open(image.stream) as uploaded_image:
@@ -603,20 +624,25 @@ def edit_item(item_id):
 
                     uploaded_image.thumbnail((1600, 1600))
 
-                    uploaded_image.convert("RGBA").save(
-                        new_file_path, "PNG"
-                    )
+                    processed_image = uploaded_image.convert("RGBA")
 
             except Exception:
-
-                if os.path.exists(new_file_path):
-                    os.remove(new_file_path)
 
                 return jsonify({
                     "error": "Please upload a valid image"
                 }), 400
 
-            image_path = "uploads/" + filename
+            try:
+
+                image_path = upload_to_cloudinary(processed_image)
+
+            except Exception as error:
+
+                print("Cloudinary upload error:", error)
+
+                return jsonify({
+                    "error": "Unable to upload replacement image"
+                }), 500
 
         cursor.execute("""
             UPDATE clothing_items
@@ -648,7 +674,8 @@ def edit_item(item_id):
             "season": season,
             "color": color,
             "description": description,
-            "image": url_for("static", filename=image_path)
+            "image": image_path if image_path.startswith("https://")
+                else url_for("static", filename=image_path)
         })
 
     except mysql.connector.Error as error:

@@ -375,7 +375,7 @@
                              data-season="{{ item.season or '' }}"
                              data-color="{{ item.color or '' }}"
                              data-description="{{ item.item_description or '' }}"
-                             data-image="{{ url_for('static', filename=item.image_path) }}"
+                             data-image="{{ item.image_path if item.image_path.startswith('https://') else url_for('static', filename=item.image_path) }}"
                              onclick="openItemDetails(this)">
                             
                             <!-- Edit Button -->
@@ -395,8 +395,8 @@
                                 +
                             </button>
 
-                            <img src="{{ url_for('static', filename=item.image_path) }}"
-                                 alt="{{ item.item_name }}">
+                            <img src="{{ item.image_path if item.image_path.startswith('https://') else url_for('static', filename=item.image_path) }}"
+                                alt="{{ item.item_name }}">
 
                             <h3>Clothing Item {{ loop.index }}</h3>
 

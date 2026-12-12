@@ -310,12 +310,14 @@
 
     //  saved outfits from TiDB - Flask
 
-    const favorites = {{ favorite_outfits | tojson }};
+    const favorites = JSON.parse(
+        document.getElementById("favoritesData").textContent
+    );
 
-    const staticBase = {{ url_for('static', filename='') | tojson }};
+    const staticBase = "{{ url_for('static', filename='') }}";
 
     const removeFavoriteBase =
-        {{ url_for('remove_favorite', favorite_id=0) | tojson }};
+        "{{ url_for('remove_favorite', favorite_id=0) }}";
 
     const slotLabels = {
         "necklace-slot": "Necklace",
@@ -435,7 +437,9 @@
 
                 const image = document.createElement("img");
 
-                image.src = staticBase + item.image_path;
+                image.src = item.image_path.startsWith("https://")
+                    ? item.image_path
+                    : staticBase + item.image_path;
                 image.alt = item.item_name;
 
                 slot.appendChild(image);
