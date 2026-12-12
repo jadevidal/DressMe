@@ -681,10 +681,22 @@ def save_outfit():
     user_id = session["user_id"]
     data = request.get_json(silent=True) or {}
 
+    outfit_name = data.get("outfit_name", "")
     description = data.get("outfit_description", "")
     category_id = data.get("category_id")
     season = data.get("season")
     item_ids = data.get("item_ids", [])
+
+    if not isinstance(outfit_name, str):
+        return jsonify({"error": "Invalid outfit name"}), 400
+
+    outfit_name = outfit_name.strip()
+
+    if not outfit_name:
+        return jsonify({"error": "Please enter an outfit name"}), 400
+
+    if len(outfit_name) > 100:
+        return jsonify({"error": "Outfit name is too long"}), 400
 
     if not isinstance(description, str):
         return jsonify({"error": "Invalid description"}), 400
@@ -737,11 +749,11 @@ def save_outfit():
             if not cursor.fetchone():
                 return jsonify({"error": "Invalid clothing item"}), 400
 
-        cursor.execute("""
-            insert into outfits
-            (outfit_description, user_id, category_id, season)
-            values (%s, %s, %s, %s)
-        """, (description, user_id, category_id, season))
+                cursor.execute("""
+                    insert into outfits
+                    (outfit_name, outfit_description, user_id, category_id, season)
+                    values (%s, %s, %s, %s, %s)
+                """, (outfit_name, description, user_id, category_id, season))
 
         outfit_id = cursor.lastrowid
 
@@ -1049,6 +1061,7 @@ def favorites():
         cursor.execute("""
             select favorites.favorite_id,
                    outfits.outfit_id,
+                   outfits.outfit_name,
                    outfits.outfit_description,
                    outfits.season,
                    categories.category_name

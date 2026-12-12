@@ -2524,3 +2524,26 @@ input.field-error {
     opacity: 0.6;
     cursor: wait;
 }
+/* SAVE OUTFIT NAME INPUT */
+
+.save-outfit-content input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #efb5c8;
+    border-radius: 10px;
+    background: #fff6f9;
+    font-size: 15px;
+    color: #a34c70;
+    box-sizing: border-box;
+}
+
+.save-outfit-content input[type="text"]:focus {
+    outline: none;
+    border-color: #fb85ac;
+    box-shadow: 0 0 6px rgba(251, 133, 172, 0.3);
+}
+
+.save-outfit-content label {
+    color: #b76e79;
+    font-weight: 600;
+}

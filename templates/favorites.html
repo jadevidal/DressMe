@@ -499,7 +499,7 @@
 
         favorites.forEach((outfit, index) => {
 
-            const outfitName = "Outfit " + (index + 1);
+            const outfitName = outfit.outfit_name || "Outfit " + (index + 1);
 
             const searchText = [
                 outfitName,

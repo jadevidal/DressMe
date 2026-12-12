@@ -6,19 +6,7 @@ SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
--- -----------------------------------------------------
--- Schema mydb
--- -----------------------------------------------------
-
--- -----------------------------------------------------
--- Schema mydb
--- -----------------------------------------------------
--- CREATE SCHEMA IF NOT EXISTS `mydb` DEFAULT CHARACTER SET utf8 ;
--- USE `mydb` ;
-
--- -----------------------------------------------------
 -- Table `mydb`.`user`
--- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `users` (
   `user_id` INT NOT NULL AUTO_INCREMENT,
   `first_name` VARCHAR(45) NOT NULL,
@@ -32,10 +20,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   UNIQUE INDEX `email_UNIQUE` (`email` ASC) VISIBLE)
 ENGINE = InnoDB;
 
-
--- -----------------------------------------------------
 -- Table `categories`
--- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `categories` (
   `category_id` INT NOT NULL AUTO_INCREMENT,
   `category_name` VARCHAR(50) NOT NULL,
@@ -49,10 +34,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
-
--- -----------------------------------------------------
 -- Table `clothing_items`
--- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `clothing_items` (
   `item_id` INT NOT NULL AUTO_INCREMENT,
   `item_name` VARCHAR(100) NOT NULL,
@@ -76,28 +58,29 @@ CREATE TABLE IF NOT EXISTS `clothing_items` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
-
-
--- -----------------------------------------------------
 -- Table `outfits`
--- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `outfits` (
   `outfit_id` INT NOT NULL AUTO_INCREMENT,
+  `outfit_name` VARCHAR(100) NULL,
   `outfit_description` VARCHAR(255) NULL,
   `user_id` INT NOT NULL,
+  `category_id` INT NULL,
+  `season` VARCHAR(20) NULL,
   PRIMARY KEY (`outfit_id`),
   INDEX `fk_outfit_user1_idx` (`user_id` ASC) VISIBLE,
+  INDEX `fk_outfit_category_idx` (`category_id` ASC) VISIBLE,
   CONSTRAINT `fk_outfit_user1`
     FOREIGN KEY (`user_id`)
     REFERENCES `users` (`user_id`)
     ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_outfit_category`
+    FOREIGN KEY (`category_id`)
+    REFERENCES `categories` (`category_id`)
+    ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
-
-
--- -----------------------------------------------------
--- Table `outfit_items`
--- -----------------------------------------------------
+-- Table `outfit_items`/
 CREATE TABLE IF NOT EXISTS `outfit_items` (
   `outfit_id` INT NOT NULL,
   `item_id` INT NOT NULL,
@@ -114,10 +97,7 @@ CREATE TABLE IF NOT EXISTS `outfit_items` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
-
--- -----------------------------------------------------
 -- Table `favorites`
--- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `favorites` (
   `favorite_id` INT NOT NULL AUTO_INCREMENT,
   `user_id` INT NOT NULL,

@@ -525,10 +525,18 @@
         <h2>Save Your Outfit ♡</h2>
 
         <form id="saveOutfitForm"
-              onsubmit="saveOutfit(event)">
+            onsubmit="saveOutfit(event)">
 
-            <label for="outfitCategory">Category</label>
+            <label for="outfitName">Outfit Name</label>
 
+            <input type="text"
+                id="outfitName"
+                name="outfit_name"
+                placeholder="Enter outfit name..."
+                 maxlength="100"
+                required>
+
+    <label for="outfitCategory">Category</label>
             <select id="outfitCategory" required>
                 <option value="">Choose category</option>
 
@@ -1453,101 +1461,6 @@ document.addEventListener("keydown", function(event) {
 
         }
 
-        // SAVE OUTFIT TO FAVORITES
-
-        document.getElementById("saveOutfitButton")
-            .addEventListener("click", function() {
-
-                const slots = {};
-
-                Object.entries(selectedOutfit).forEach(function([slotId, itemId]) {
-
-                    const item = Array.from(
-                        document.querySelectorAll(".wardrobe-item")
-                    ).find(item => item.dataset.itemId === itemId);
-
-                    if (item) {
-
-                        slots[slotId] = {
-                            itemId: item.dataset.itemId,
-                            type: item.dataset.type,
-                            category: item.dataset.categoryName,
-                            season: item.dataset.season,
-                            color: item.dataset.color,
-                            description: item.dataset.description,
-                            image: item.dataset.image
-                        };
-
-                    }
-
-                });
-
-                if (Object.keys(slots).length === 0) {
-
-                    alert("Add clothing to your outfit first.");
-
-                    return;
-
-                }
-
-                const storageKey = "dressmeFavorites:{{ session['user_id'] }}";
-
-                try {
-
-                    const favorites = JSON.parse(
-                        localStorage.getItem(storageKey) || "[]"
-                    );
-
-                    // Check if the outfit has already been saved
-
-                    const signature = outfit => JSON.stringify(
-                        Object.entries(outfit.slots)
-                            .map(([slot, item]) => [slot, item.itemId])
-                            .sort()
-                    );
-
-                    if (favorites.some(outfit =>
-                        signature(outfit) === signature({slots}))) {
-
-                        alert("This outfit is already in your favorites.");
-
-                        return;
-
-                    }
-
-                    const name = prompt(
-                        "Give your outfit a name:",
-                        "Outfit " + (favorites.length + 1)
-                    );
-
-                    if (name === null) return;
-
-                    favorites.push({
-
-                        id: crypto.randomUUID
-                            ? crypto.randomUUID()
-                            : Date.now().toString(),
-
-                        name: name.trim() || "Untitled Outfit",
-
-                        slots: slots
-
-                    });
-
-                    localStorage.setItem(
-                        storageKey,
-                        JSON.stringify(favorites)
-                    );
-
-                    alert("Outfit added to favorites!");
-
-                } catch (error) {
-
-                    alert("Unable to save outfit.");
-
-                }
-
-            });
 
         // CLOTHING ITEM DETAILS
 
@@ -1984,6 +1897,12 @@ function closeSaveOutfitModal() {
 async function saveOutfit(event) {
 
     event.preventDefault();
+    const outfitName = document.getElementById("outfitName").value.trim();
+
+    if (!outfitName) {
+        alert("Please enter an outfit name.");
+        return;
+}
 
     const form = document.getElementById("saveOutfitForm");
     const button = form.querySelector('button[type="submit"]');
@@ -2000,6 +1919,7 @@ async function saveOutfit(event) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
+                outfit_name: outfitName,
                 category_id: Number(document.getElementById("outfitCategory").value),
                 season: document.getElementById("outfitSeason").value,
                 outfit_description: document.getElementById("outfitDescription").value,
